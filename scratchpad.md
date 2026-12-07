@@ -299,3 +299,29 @@ Cambios:
 - `code-reviewer`: si el código se aparta del paper en algo estructural no recogido en la §11, lo anota
   para los autores (no cuenta contra el escritor).
 - `simTOP/docs/explicacion_paper.md` sigue con la estructura antigua (sin §5a/§5b ni §11): pendiente.
+
+## 8. Subagentes de otras familias con el plan Google AI Pro (07-12-2026)
+
+Decisión de los autores: usar la suscripción **Google AI Pro** (de pago) a través de la CLI de
+Antigravity `agy` 1.5.25 (`%LOCALAPPDATA%\agy\bin\agy.exe`, sesión iniciada a mano una vez). Deja atrás
+lo de «solo planes gratuitos» del §6 para Gemini; las API gratuitas quedan de respaldo.
+- **Segunda opinión:** proveedor `neon` (`gemini-4-neon-high`, adaptador `agy`), único por defecto
+  (`default = true`); si falla, `fallback_provider = "gemini"` (Flash por API). DeepSeek y Nemotron
+  solo si se nombran. `agy` corre en una carpeta temporal vacía y se le dice que no use herramientas.
+  Prueba real sobre `GRASP/README.md`: 84 s, 2 menores con cálculos (sin verificar ni aplicar:
+  media de la columna Zipf 2,18 frente a 2,19 de las filas redondeadas; «more than halves the gap»
+  solo vale para la media).
+- **`agente.py`:** ejecuta cualquier agente de `.claude/agents/` con un modelo de `agy` (cuerpo del
+  `.md` + `CLAUDE.md` + tarea, con una cabecera de contexto). Lo lanza el orquestador con Bash en
+  segundo plano; exit 1 → respaldo con el agente de Claude. Registros en `<P>/ignore/agentes_externos/`.
+- **Ciclo de código:** `code-writer` Sonnet con esfuerzo high; `code-reviewer` en Gemini: Hydrogen
+  High (tareas acotadas) o Neon Medium (algoritmo, fidelidad, varios módulos, tras un DESACUERDO).
+- **`/paper-loop`:** escribe Claude (hereda la sesión); revisa Gemini Neon High en rondas impares y
+  Claude en las pares; la última ronda y la confirmación tras un APROBADO de Gemini son de Claude.
+- Detalles de `agy` comprobados: `-p` exige el prompt como valor, así que se omite y el prompt va por
+  stdin (`--input-format stream-json --output-format stream-json`). Arranca en `request-review`, pero
+  en modo sin interfaz permitió leer, `git`, `uv run`, `python` y escribir ficheros sin reglas extra: el
+  «no editar» de los revisores depende de sus instrucciones, no de permisos. Se quita `VIRTUAL_ENV` del
+  entorno heredado. `agy models` también ofrece Claude Opus/Sonnet 5.5 (cuota aparte del plan).
+- `uv run server.py --check`: el modelo de DeepSeek (`deepseek-ai/deepseek-v4.1-flash`) ya no aparece
+  en NIM (NOT FOUND); no se ha tocado porque ya no está por defecto.

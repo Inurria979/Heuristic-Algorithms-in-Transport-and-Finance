@@ -14,23 +14,37 @@ Para lanzar agentes necesitas la herramienta `Agent` (y `SendMessage` para conti
 | Agente | Para qué | Ficheros de bucle |
 |---|---|---|
 | `Explore` | localizar cosas en muchos ficheros cuando solo necesitas la conclusión | — |
-| `code-writer` (Sonnet) | implementar o arreglar código, ejecutar experimentos, regenerar `results/` (y README si la tarea lo dice); si existe `<P>/docs/explicacion_paper.md`, lo sigue como especificación | `<P>/ignore/code_loop/<t>/cambios_r{k}.md` |
-| `code-reviewer` | revisar el código con ojos frescos; veredicto APROBADO / CAMBIOS NECESARIOS | `<P>/ignore/code_loop/<t>/revision_r{k}.md` |
+| `code-writer` (Sonnet, esfuerzo high) | implementar o arreglar código, ejecutar experimentos, regenerar `results/` (y README si la tarea lo dice); si existe `<P>/docs/explicacion_paper.md`, lo sigue como especificación | `<P>/ignore/code_loop/<t>/cambios_r{k}.md` |
+| `code-reviewer` | revisar el código con ojos frescos; veredicto APROBADO / CAMBIOS NECESARIOS. En el bucle de código corre **en Gemini** con `agente.py` (ver abajo); el de Claude queda de respaldo | `<P>/ignore/code_loop/<t>/revision_r{k}.md` |
 | `paper-writer` | escribir o corregir el artículo de 3 páginas | `<P>/ignore/paper_loop/cambios_r{k}.md` |
-| `paper-reviewer` | revisar el artículo; veredicto APROBADO / CAMBIOS NECESARIOS | `<P>/ignore/paper_loop/revision_r{k}.md` |
+| `paper-reviewer` | revisar el artículo; veredicto APROBADO / CAMBIOS NECESARIOS. Alterna familia: Gemini Neon High (`agente.py`) en rondas impares y Claude en las pares; aprueba al final Claude (ver `paper-loop`) | `<P>/ignore/paper_loop/revision_r{k}.md` |
 | `revisor-final` (Opus, esfuerzo xhigh) | revisión integral al cerrar la práctica: paper original, especificación, código, `results/`, README, artículo y presentación; veredicto LISTO PARA ENTREGAR / CAMBIOS NECESARIOS; no edita nada | `<P>/ignore/revision_final/informe.md` |
 
 `lector-papers` (Opus, esfuerzo high) **no se lanza desde aquí**: necesita conversar con el usuario, así que va en sesión propia (`claude --agent lector-papers` o `/leer-paper <P>`). Escribe `<P>/docs/explicacion_paper.md`, la especificación que siguen `code-writer` y `code-reviewer` (ver §1.4).
 
 Si una tarea crea o rehace el notebook principal, `code-writer` sigue la skill `cuaderno-explicado` (`.claude/skills/cuaderno-explicado/SKILL.md`) y `code-reviewer` la usa como lista de comprobación; basta con decirlo en la tarea.
 
+### Subagentes de otras familias (`agente.py`, Gemini vía Antigravity)
+
+`.claude/mcp/segunda-opinion/agente.py` ejecuta cualquier agente de `.claude/agents/` con un modelo Gemini del plan Google AI Pro de los autores, a través de la CLI de Antigravity sin interfaz (`agy`, prompt por stdin en stream-json). El agente recibe sus instrucciones (el cuerpo de su `.md`), `CLAUDE.md` y la tarea; trabaja en el repositorio con sus propias herramientas y devuelve su mensaje final. No se lanza con `Agent`, sino con Bash y `run_in_background: true` (te llega una notificación al terminar; no consultes la salida mientras tanto):
+
+```bash
+uv run --quiet --directory .claude/mcp/segunda-opinion agente.py --agent <agente> --model <slug> \
+  --project <P> --prompt-file <D>/prompt_<rol>_r{k}.md --expect <D>/<informe>
+```
+
+- Escribe antes el prompt en `--prompt-file`, con lo mismo que le darías al agente de Claude (prompt autosuficiente).
+- La primera línea de la salida es `OK` o `FAILED`; después vienen herramientas usadas, avisos de permisos y el mensaje final. Exit 0 = terminó y escribió `--expect`; exit 1 = falló (sin `agy`, cuota agotada, no escribió el informe). Si falla, relanza ese rol con el agente de Claude y anótalo en `plan.md`.
+- Diferencias con un agente de Claude: no tiene herramientas `mcp__…` (un revisor externo se salta la segunda opinión: ya es de otra familia) y no se puede continuar con `SendMessage` (cada ronda se lanza uno nuevo). Registros (prompt y eventos) en `<P>/ignore/agentes_externos/`.
+- Modelos (el slug incluye el nivel de pensamiento): `gemini-4-hydrogen-high` (rápido y barato), `gemini-4-neon-medium` y `gemini-4-neon-high` (calidad de nivel Opus a coste de Sonnet), `gemini-4-carbon-high` solo si el usuario lo pide (gasta unas 3 veces la cuota de Neon). Todos comparten la cuota del plan (ventana de 5 h y tope semanal) con la segunda opinión; `agy usage` la muestra.
+
 ### Segunda opinión (MCP `segunda-opinion`)
 
-Los tres revisores (`code-reviewer`, `paper-reviewer`, `revisor-final`) llaman **siempre al final de cada revisión**, después de la suya propia, a la herramienta `mcp__segunda-opinion__second_opinion` del servidor MCP `segunda-opinion` (`.claude/mcp/segunda-opinion/`, registrado en `.mcp.json`). Manda los ficheros de la práctica a modelos de otras familias (Gemini; DeepSeek y GLM vía NVIDIA NIM), solo planes gratuitos. Los revisores verifican cada hallazgo y solo cuentan los confirmados; las respuestas quedan en `<P>/ignore/segunda_opinion/`.
+Los tres revisores (`code-reviewer`, `paper-reviewer`, `revisor-final`) llaman **siempre al final de cada revisión**, después de la suya propia, a la herramienta `mcp__segunda-opinion__second_opinion` del servidor MCP `segunda-opinion` (`.claude/mcp/segunda-opinion/`, registrado en `.mcp.json`). Por defecto pregunta a **Gemini 4 Neon (High)** con el plan Google AI Pro vía `agy`; si falla (cuota, `agy` sin instalar), responde en su lugar Gemini Flash por la API gratuita. DeepSeek y Nemotron (NVIDIA NIM, gratis) siguen disponibles si se nombran en `models`. Los revisores verifican cada hallazgo y solo cuentan los confirmados; las respuestas quedan en `<P>/ignore/segunda_opinion/`.
 
 Para ti esto significa:
-- No tienes que pedirla en los prompts ni llamarla tú: va incluida en el protocolo de cada revisor. Tampoco la uses para sustituir a un revisor.
-- Si un informe dice que la segunda opinión falló (sin claves `GEMINI_API_KEY` / `NVIDIA_API_KEY`, cuota agotada), no bloquea el veredicto: anótalo en `plan.md` y menciónalo en el cierre. Se comprueba con `uv run server.py --check` desde `.claude/mcp/segunda-opinion/`.
+- No tienes que pedirla en los prompts ni llamarla tú: va incluida en el protocolo de cada revisor de Claude. Tampoco la uses para sustituir a un revisor.
+- Si un informe dice que la segunda opinión falló, no bloquea el veredicto: anótalo en `plan.md` y menciónalo en el cierre. Se comprueba con `uv run server.py --check` desde `.claude/mcp/segunda-opinion/`.
 - Un hallazgo que el revisor marca como confirmado por segunda opinión pesa igual que uno suyo.
 
 `<t>` es un identificador corto de la tarea de código (`rcl-sesgada`, `fix-semillas`…), único dentro del subproyecto.
@@ -65,7 +79,10 @@ Antes de la primera ronda, crea `<P>/ignore/code_loop/<t>/` y guarda en `estado_
 Ronda k = 1 … N (N = 3 salvo que el usuario diga otra cosa):
 
 1. **Escritor.** k = 1: lanza `code-writer` con carpeta `<P>`, directorio del bucle `<P>/ignore/code_loop/<t>/`, ronda, tarea completa con su criterio de terminado, contexto que ya sepas (ficheros relevantes, decisiones del usuario) y notas del usuario. k ≥ 2: continúa al **mismo** escritor con `SendMessage` («ronda k: corrige según `<D>/revision_r{k-1}.md` y escribe `<D>/cambios_r{k}.md`»); si no se puede, lanza uno nuevo con la misma información.
-2. **Revisor.** Lanza un `code-reviewer` **nuevo** cada ronda con carpeta, directorio del bucle, ronda, la misma tarea y criterio, y notas del usuario.
+2. **Revisor (Gemini).** Cada ronda, un revisor **nuevo**: escribe en `<D>/prompt_revisor_r{k}.md` la carpeta, el directorio del bucle, la ronda, la misma tarea y criterio y las notas del usuario, y lanza `agente.py --agent code-reviewer --expect <D>/revision_r{k}.md` con el modelo que toque según la **dificultad de la tarea**, fijada al planificar y anotada en `plan.md`:
+   - `gemini-4-hydrogen-high`: tareas acotadas, sin lógica algorítmica nueva: rutas, semillas, un arreglo localizado, regenerar `results/` o figuras, README, pulido del notebook.
+   - `gemini-4-neon-medium`: implementar o cambiar el algoritmo, fidelidad al paper o a `explicacion_paper.md`, aleatoriedad o paralelismo, cambios en varios módulos, y la ronda siguiente a un `DESACUERDO`.
+   Si dudas, Neon Medium. Si el usuario pide otro modelo para una tarea, manda él. Si `agente.py` falla (exit 1), lanza en esa ronda el `code-reviewer` de Claude con el mismo prompt.
 3. **Decide:** APROBADO → tarea hecha. `DESACUERDO`, ejecución larga pendiente, cambio de cifras publicadas no previsto o decisión de diseño → para y pregunta. k = N sin aprobar → para y resume lo pendiente.
 
 Para tareas triviales (una ruta, un typo, regenerar una figura sin tocar código) basta un `code-writer` sin revisor; dilo en el plan.
@@ -95,7 +112,7 @@ Cuando el objetivo es cerrar o entregar la práctica (o se pide una revisión fi
 
 ## 4. Dudas para los autores
 
-Lo que solo pueden resolver Javier y Jesús (requisitos ambiguos del enunciado, datos o referencias que faltan, discrepancias entre fuentes) va a `<P>/docs/preguntas_abiertas.md`, una sección por pregunta con un hueco **Respuesta:**. Si la duda bloquea el plan, pregúntala además directamente al usuario. Junto con `plan.md` y `estado_inicial.txt`, es lo único que escribes.
+Lo que solo pueden resolver Javier y Jesús (requisitos ambiguos del enunciado, datos o referencias que faltan, discrepancias entre fuentes) va a `<P>/docs/preguntas_abiertas.md`, una sección por pregunta con un hueco **Respuesta:**. Si la duda bloquea el plan, pregúntala además directamente al usuario. Junto con `plan.md`, `estado_inicial.txt` y los prompts de los agentes externos (`<D>/prompt_*.md`), es lo único que escribes.
 
 ## 5. Cierre (en español)
 

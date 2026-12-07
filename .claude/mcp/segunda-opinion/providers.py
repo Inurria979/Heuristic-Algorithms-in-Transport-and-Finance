@@ -3,10 +3,13 @@
 import asyncio
 import json
 import os
+import tempfile
 import tomllib
 from pathlib import Path
 
 import httpx
+
+from agy import AgyError, agy_path, list_models as agy_list_models, run_agy
 
 CONFIG = Path(__file__).resolve().parent / "providers.toml"
 DOTENV = Path(__file__).resolve().parent / ".env"
@@ -37,7 +40,10 @@ def load_providers(path=CONFIG):
     data = tomllib.loads(path.read_text(encoding="utf-8"))
     for name, cfg in data.items():
         cfg["name"] = name
-        cfg["has_key"] = bool(os.environ.get(cfg.get("api_key_env", ""), "")) or not cfg.get("api_key_env")
+        if cfg.get("adapter") == "agy":
+            cfg["has_key"] = agy_path() is not None      # the "key" is the cached `agy` login
+        else:
+            cfg["has_key"] = bool(os.environ.get(cfg.get("api_key_env", ""), "")) or not cfg.get("api_key_env")
     return data
 
 
@@ -136,8 +142,31 @@ async def call_gemini(cfg, system, user_text, pdfs):
     return await _with_retries(request, cfg["name"])
 
 
+AGY_SUFFIX = (
+    "\n\n---\nEverything you need is above. Do not use tools, do not read or write files and do not "
+    "run commands: answer directly with the JSON object only."
+)
+
+
+async def call_agy(cfg, system, user_text):
+    """Ask a model of the Google AI Pro plan through headless `agy`; returns (text, usage)."""
+    prompt = f"{system}\n\n{user_text}{AGY_SUFFIX}"
+    with tempfile.TemporaryDirectory(prefix="segunda-opinion-") as cwd:   # empty workspace: no repo access
+        try:
+            result, events, stderr = await run_agy(prompt, cfg["model"], cwd, timeout_s=cfg.get("timeout_s", 900))
+        except AgyError as exc:
+            raise ProviderError(f"{cfg['name']}: {exc}") from exc
+    if result.get("status") != "SUCCESS" or not (result.get("response") or "").strip():
+        raise ProviderError(f"{cfg['name']}: status {result.get('status')}: "
+                            f"{(result.get('error') or stderr or 'empty answer')[:400]}")
+    return result["response"], result.get("usage") or {}
+
+
 async def list_remote_models(cfg):
     """Model ids the provider exposes for this key (used by --check)."""
+    if cfg["adapter"] == "agy":
+        text = await agy_list_models()
+        return [tok.strip("(),") for tok in text.split() if tok.startswith(("gemini", "claude"))]
     if cfg["adapter"] == "gemini":
         from google import genai
 

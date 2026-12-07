@@ -1,11 +1,17 @@
-# Catalogue of second-opinion models. Free tiers only (decision of the authors, 2026-11-09).
-# Keys live in user environment variables, never in this file.
+# Catalogue of second-opinion models.
+# Default: Gemini 4 Neon (High) through the authors' Google AI Pro plan, via the Antigravity CLI
+# (`agy`, headless). The other entries are free API tiers, used as fallback or when named.
+# API keys live in user environment variables, never in this file.
 #
 # Fields
-#   adapter           "gemini" (native SDK, reads PDFs) or "openai_compat" (any /chat/completions API)
+#   adapter           "agy" (Antigravity CLI, Google AI Pro login), "gemini" (native SDK, reads PDFs)
+#                     or "openai_compat" (any /chat/completions API)
+#   default           true = asked when the reviewer does not name `models`
+#                     (if no entry is default, every available one is asked)
+#   fallback_provider name of another entry asked instead when this one fails (agy quota, not installed)
 #   base_url          only for openai_compat
-#   api_key_env       name of the environment variable that holds the key
-#   model             model id; check with `uv run server.py --check`
+#   api_key_env       name of the environment variable that holds the key (not used by agy)
+#   model             model id (for agy, a slug from `agy models`); check with `uv run server.py --check`
 #   fallback_models   tried in order if `model` fails (overloaded 503, retired 404...)
 #   enabled           false = kept in the catalogue but never called
 #   pdf_native        true = PDFs are sent as files; false = text extracted with pypdf
@@ -17,6 +23,17 @@
 #   trains_on_data    informative: free tiers may use the prompts for training
 #
 # To add a model, copy a block. Any OpenAI-compatible host works (OpenRouter, Groq, Ollama...).
+
+[neon]
+adapter = "agy"
+model = "gemini-4-neon-high"            # plan quota shared by all Gemini models (5-hour window + weekly cap)
+default = true
+fallback_provider = "gemini"            # free API Flash if agy fails or the plan quota is exhausted
+enabled = true
+pdf_native = false                      # PDFs go as extracted text
+max_input_tokens = 300_000              # Neon accepts 512K in Antigravity; less to spare the plan quota
+timeout_s = 900
+# trains_on_data: not stated for the consumer plan; see Google's Antigravity terms
 
 [gemini]
 adapter = "gemini"

@@ -97,8 +97,10 @@ en `DTOP/` salvo que se pida expresamente.
 ## Artículos de 3 páginas
 
 - Se escriben y revisan con `/paper-loop <CARPETA> [rondas]`, que alterna los agentes
-  `paper-writer` y `paper-reviewer` de `.claude/agents/`. Las reglas de estilo, sacadas de los
-  artículos de POP y VRP, están en `.claude/skills/paper-loop/guia_estilo.md`.
+  `paper-writer` y `paper-reviewer` de `.claude/agents/`. Escribe Claude; revisa Gemini 4 Neon (High)
+  en las rondas impares (vía `agente.py`) y Claude en las pares, y el visto bueno final lo da siempre
+  un revisor de Claude. Las reglas de estilo, sacadas de los artículos de POP y VRP, están en
+  `.claude/skills/paper-loop/guia_estilo.md`.
 - Los informes de revisión quedan en `<CARPETA>/ignore/paper_loop/` y no se suben.
 
 ## Orquestador y agentes de código
@@ -112,8 +114,14 @@ en `DTOP/` salvo que se pida expresamente.
 - `/orquestar <CARPETA> <objetivo>` (o `claude --agent orquestador`) planifica el trabajo y lo
   reparte entre `code-writer`/`code-reviewer` (bucle de código), `paper-writer`/`paper-reviewer`
   (bucle de `/paper-loop`) y `Explore`. El orquestador no escribe código ni artículos.
-- `code-writer` corre en Sonnet y, si existe `explicacion_paper.md`, lo sigue como especificación
-  (`code-reviewer` lo usa como referencia de fidelidad).
+- `code-writer` corre en Sonnet con esfuerzo high y, si existe `explicacion_paper.md`, lo sigue como
+  especificación (`code-reviewer` lo usa como referencia de fidelidad).
+- En el bucle de código, el orquestador lanza `code-reviewer` **en Gemini**: Hydrogen High para tareas
+  acotadas, Neon Medium para las algorítmicas o de fidelidad al paper; el `code-reviewer` de Claude
+  queda de respaldo. Lo hace con `.claude/mcp/segunda-opinion/agente.py`, que ejecuta cualquier agente
+  de `.claude/agents/` con un modelo del plan Google AI Pro de los autores mediante la CLI de
+  Antigravity sin interfaz (`agy` con el prompt por stdin), lanzado con Bash en segundo plano. Registros en
+  `<CARPETA>/ignore/agentes_externos/`.
 - `revisor-final` (Opus, esfuerzo xhigh) revisa al cerrar una práctica todo el conjunto: paper
   original, especificación, código, resultados, README, artículo y presentación. No edita nada.
   Informe en `<CARPETA>/ignore/revision_final/informe.md`.
@@ -129,11 +137,12 @@ en `DTOP/` salvo que se pida expresamente.
 
 - Servidor MCP `segunda-opinion` en `.claude/mcp/segunda-opinion/` (proyecto uv propio, Python
   3.14), registrado en `.mcp.json` de la raíz. Herramientas `list_models` y `second_opinion`:
-  manda los ficheros de una práctica a modelos de otras familias (Gemini por su API; DeepSeek y
-  GLM por NVIDIA NIM), **solo planes gratuitos**, y devuelve sus hallazgos. Catálogo de modelos en
-  `providers.toml`; para añadir uno basta un bloque nuevo.
-- Claves en variables de entorno de usuario (`GEMINI_API_KEY`, `NVIDIA_API_KEY`), nunca en el repo.
-  Comprobar con `uv run server.py --check` desde esa carpeta.
-- `paper-reviewer`, `code-reviewer` y `revisor-final` la llaman **siempre al final de cada
-  revisión**, después de su propia revisión. Verifican cada hallazgo; solo los confirmados cuentan.
-  Si falla o no hay claves, se anota y se sigue. Respuestas en `<CARPETA>/ignore/segunda_opinion/`.
+  manda los ficheros de una práctica a modelos de otras familias y devuelve sus hallazgos. Por
+  defecto, **Gemini 4 Neon (High)** con el plan Google AI Pro de los autores vía `agy` (CLI de
+  Antigravity, con la sesión iniciada una vez a mano); si falla, Gemini Flash por la API gratuita.
+  DeepSeek y Nemotron (NVIDIA NIM, gratis) se usan si se nombran. Catálogo en `providers.toml`.
+- Claves de las API en variables de entorno de usuario (`GEMINI_API_KEY`, `NVIDIA_API_KEY`) o en el
+  `.env` ignorado, nunca en el repo. Comprobar con `uv run server.py --check` desde esa carpeta.
+- `paper-reviewer`, `code-reviewer` y `revisor-final` (los de Claude) la llaman **siempre al final de
+  cada revisión**, después de su propia revisión; un revisor que ya corre en Gemini se la salta.
+  Verifican cada hallazgo; solo los confirmados cuentan. Si falla, se anota y se sigue. Respuestas en `<CARPETA>/ignore/segunda_opinion/`.

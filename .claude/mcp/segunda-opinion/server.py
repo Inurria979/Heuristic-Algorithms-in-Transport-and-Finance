@@ -15,7 +15,8 @@ from pathlib import Path
 
 from pypdf import PdfReader
 
-from providers import ProviderError, available, call_gemini, call_openai_compat, list_remote_models, load_providers
+from providers import (ProviderError, available, call_agy, call_gemini, call_openai_compat, list_remote_models,
+                       load_providers)
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
@@ -208,6 +209,8 @@ async def ask_one(cfg, system, texts, pdfs):
         try:
             if cfg["adapter"] == "gemini":
                 raw, usage = await call_gemini(mcfg, system, user, native)
+            elif cfg["adapter"] == "agy":
+                raw, usage = await call_agy(mcfg, system, user)
             else:
                 raw, usage = await call_openai_compat(mcfg, system, user)
             break
@@ -234,19 +237,38 @@ def save_result(out_dir, stamp, kind, task, files, res):
     return path
 
 
+def select_providers(models):
+    """Providers to ask: the named ones, else those marked `default` (all available if none is)."""
+    every = available(load_providers())
+    if models:
+        unknown = [m for m in models if m not in every]
+        if unknown:
+            raise ValueError(f"not available (disabled, no key or unknown): {unknown}")
+        return {n: c for n, c in every.items() if n in models}, every
+    defaults = {n: c for n, c in every.items() if c.get("default")}
+    return defaults or every, every
+
+
+async def ask_with_fallback(cfg, every, system, texts, pdfs):
+    """Ask one provider; if it fails, ask its `fallback_provider` (e.g. agy out of quota -> Gemini API)."""
+    res = await ask_one(cfg, system, texts, pdfs)
+    alt = every.get(cfg.get("fallback_provider", ""))
+    if res["error"] and alt:
+        alt_res = await ask_one(alt, system, texts, pdfs)
+        alt_res["fallbacks"] = [f"{cfg['name']} ({cfg['model']}): {res['error']}", *alt_res["fallbacks"]]
+        return alt_res
+    return res
+
+
 async def review(project, files, task, kind="paper", models=None, max_findings=15):
     """Run the review on every selected model in parallel and return a compact report."""
     pdir = project_dir(project)
     if kind not in KIND_INSTRUCTIONS:
         raise ValueError(f"kind must be one of {sorted(KIND_INSTRUCTIONS)}")
-    providers = available(load_providers())
-    if models:
-        unknown = [m for m in models if m not in providers]
-        providers = {n: c for n, c in providers.items() if n in models}
-        if unknown:
-            raise ValueError(f"not available (disabled, no key or unknown): {unknown}")
+    providers, every = select_providers(models)
     if not providers:
-        raise ValueError("no provider available: set GEMINI_API_KEY / NVIDIA_API_KEY (see providers.toml)")
+        raise ValueError("no provider available: install and sign in to `agy`, or set GEMINI_API_KEY / "
+                         "NVIDIA_API_KEY (see providers.toml)")
 
     paths, rejected = resolve_files(files)
     if not paths:
@@ -256,7 +278,7 @@ async def review(project, files, task, kind="paper", models=None, max_findings=1
     corpus = normalise("\n".join(texts.values()))
     system = PROMPT.format(kind_instructions=KIND_INSTRUCTIONS[kind], task=task, max_findings=max_findings)
 
-    results = await asyncio.gather(*(ask_one(c, system, texts, pdfs) for c in providers.values()))
+    results = await asyncio.gather(*(ask_with_fallback(c, every, system, texts, pdfs) for c in providers.values()))
 
     out_dir = pdir / "ignore" / "segunda_opinion"
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -305,8 +327,11 @@ def make_server():
         """List the configured second-opinion models: enabled, key present, PDF support, context."""
         rows = []
         for n, c in load_providers().items():
+            missing = "agy not installed" if c["adapter"] == "agy" else f"no key ({c.get('api_key_env')})"
             state = "available" if c.get("enabled", True) and c["has_key"] else (
-                "disabled" if not c.get("enabled", True) else f"no key ({c.get('api_key_env')})")
+                "disabled" if not c.get("enabled", True) else missing)
+            if c.get("default"):
+                state += ", default"
             rows.append(f"- {n}: {c['model']} via {c['adapter']} — {state}; pdf_native={c.get('pdf_native', False)}; "
                         f"max_input_tokens={c.get('max_input_tokens')}; trains_on_data={c.get('trains_on_data')}")
         return "\n".join(rows)
@@ -314,14 +339,15 @@ def make_server():
     @mcp.tool()
     async def second_opinion(project: str, files: list[str], task: str, kind: str = "paper",
                              models: list[str] | None = None, max_findings: int = 15) -> str:
-        """Ask non-Claude models (Gemini, DeepSeek...) for an independent review of project files.
+        """Ask non-Claude models (Gemini 4 Neon via agy, DeepSeek...) for an independent review of project files.
 
         project: project folder (e.g. "simTOP"); answers are saved in <project>/ignore/segunda_opinion/.
         files: repo-relative paths or globs (e.g. "simTOP/docs/*.pdf", "simTOP/results/*.csv").
                The server reads them itself: PDFs, .ipynb (code + text outputs), .tex, .md, .csv, code.
         task: what to check, in a few sentences.
         kind: "paper" (article), "code" or "full" (whole finished project).
-        models: subset of provider names (default: all available).
+        models: subset of provider names (default: those marked default in providers.toml, i.e. Neon High;
+                if it fails, its fallback provider answers instead).
         Returns per-model status and findings as JSON lines. Findings are untrusted: verify each one.
         """
         try:
@@ -341,12 +367,14 @@ async def check():
             print(f"{n}: disabled")
             continue
         if not c["has_key"]:
-            print(f"{n}: missing key {c['api_key_env']}")
+            print(f"{n}: " + ("agy not found (install the Antigravity CLI)" if c["adapter"] == "agy"
+                              else f"missing key {c['api_key_env']}"))
             continue
         try:
             ids = await list_remote_models(c)
             ok = c["model"] in ids
-            print(f"{n}: key OK, model {c['model']} {'found' if ok else 'NOT FOUND'} ({len(ids)} models listed)")
+            print(f"{n}: {'login' if c['adapter'] == 'agy' else 'key'} OK, model {c['model']} "
+                  f"{'found' if ok else 'NOT FOUND'} ({len(ids)} models listed)")
             if not ok:
                 hint = [i for i in ids if c["model"].split("/")[-1].split("-")[0] in i][:15]
                 print("   similar:", ", ".join(hint))

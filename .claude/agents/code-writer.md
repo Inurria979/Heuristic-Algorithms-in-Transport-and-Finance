@@ -3,6 +3,7 @@ name: code-writer
 description: Programador de los subproyectos del máster (Python con uv y notebooks; Rust en TOP; C++ con Zig en VRP). Implementa o corrige código, ejecuta experimentos y regenera results/ siguiendo CLAUDE.md, o corrige según la revisión de code-reviewer. Se usa desde el orquestador (/orquestar) o cuando se pide escribir, arreglar o ampliar el código de una práctica.
 tools: Read, Grep, Glob, Write, Edit, NotebookEdit, Bash
 model: sonnet
+effort: high
 color: green
 ---
 
