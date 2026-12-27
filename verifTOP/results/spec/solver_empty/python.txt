@@ -1,0 +1,11 @@
+NOTE: Python verdicts are TEST results for a non-malicious solver, not proofs.
+$ python.exe -m mypy --config-file mypy.ini --strict --no-incremental solver_empty.py solver_check.py
+Success: no issues found in 2 source files
+
+$ python.exe -m crosshair check --per_condition_timeout 30 --per_path_timeout 3 solver_empty.py solver_check.py
+(crosshair exit code 0; silence = no counterexample within the limits)
+child stderr (solver prints):
+
+hypothesis: no counterexample in 300 examples
+checked in the judge process: 428/428 feasible, 201 maximal
+PYTHON PASS (tests only, assumes a non-malicious solver)

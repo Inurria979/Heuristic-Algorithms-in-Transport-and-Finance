@@ -1,0 +1,23 @@
+$ lake build
+ℹ [8/20] Replayed Veriftop.Demo.Length
+info: Veriftop/Demo/Length.lean:58:0: (14, 14, 12, 12)
+ℹ [16/20] Replayed Veriftop.Demo.Axioms
+info: Veriftop/Demo/Axioms.lean:16:0: 'Veriftop.Demo.lenAcc_eq' depends on axioms: [propext, Quot.sound]
+info: Veriftop/Demo/Axioms.lean:17:0: 'Veriftop.Demo.lenFast_eq_routeLen' depends on axioms: [propext, Quot.sound]
+info: Veriftop/Demo/Axioms.lean:18:0: 'Veriftop.Demo.routeFeasible_iff_fast' depends on axioms: [propext, Quot.sound]
+info: Veriftop/Demo/Axioms.lean:19:0: 'Veriftop.Demo.pathLen_remove' depends on axioms: [propext, Quot.sound]
+info: Veriftop/Demo/Axioms.lean:20:0: 'Veriftop.Demo.routeLen_remove' depends on axioms: [propext, Quot.sound]
+info: Veriftop/Demo/Axioms.lean:21:0: 'Veriftop.Demo.routeFeasible_remove' depends on axioms: [propext, Quot.sound]
+info: Veriftop/Demo/Axioms.lean:22:0: 'Veriftop.Demo.feasible_remove' depends on axioms: [propext, Quot.sound]
+info: Veriftop/Demo/Axioms.lean:23:0: 'Veriftop.Demo.score_eq_flatten' depends on axioms: [propext]
+info: Veriftop/Demo/Axioms.lean:24:0: 'Veriftop.Demo.score_append' depends on axioms: [propext, Quot.sound]
+info: Veriftop/Demo/Axioms.lean:25:0: 'Veriftop.Demo.score_le_total' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Veriftop/Demo/Axioms.lean:26:0: 'Veriftop.Demo.best_feasible' depends on axioms: [propext]
+info: Veriftop/Demo/Axioms.lean:27:0: 'Veriftop.Demo.best_score' depends on axioms: [propext]
+info: Veriftop/Demo/Axioms.lean:28:0: 'Veriftop.Demo.tiny_triangle' depends on axioms: [propext]
+info: Veriftop/Demo/Axioms.lean:29:0: 'Veriftop.Demo.best_drop_feasible' depends on axioms: [propext, Quot.sound]
+info: Veriftop/Demo/Axioms.lean:30:0: 'Veriftop.Demo.feasible_mem_candidates' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Veriftop/Demo/Axioms.lean:31:0: 'Veriftop.Demo.candidates_bounded' depends on axioms: [propext]
+info: Veriftop/Demo/Axioms.lean:32:0: 'Veriftop.Demo.tiny_optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Veriftop/Demo/Axioms.lean:33:0: 'Veriftop.Demo.tiny_optimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (20 jobs).

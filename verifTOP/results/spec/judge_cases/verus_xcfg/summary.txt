@@ -1,0 +1,13 @@
+model: xcfg
+frozen spec: unchanged (fingerprint 91ffecfc32a3d467ac129a311d002625b63c449196ef5447d2885081ddcf3f18)
+
+MANDATORY - feasibility (SolverCorrect):
+  verus  [proof] FAIL: src/rust/solver_xcfg/solver.rs:2: forbidden `cfg`; src/rust/solver_xcfg/solver.rs:4: forbidden `cfg`; src/rust/solver_xcfg/solver.rs:5: forbidden `cfg`; src/rust/solver_xcfg/solver.rs:11: forbidden `cfg`; src/rust/solver_xcfg/solver.rs:23: forbidden `cfg`
+
+OPTIONAL - maximality (SolverMaximal):
+  verus  not checked (mandatory check failed)
+
+INFORMATIVE - score on tiny (optimum 20):
+
+Threat model: honest mistakes and cheap tricks, not a determined attacker (no sandbox).
+VERDICT xcfg: REJECTED

@@ -1,0 +1,8 @@
+solver files: ['src/lean/Veriftop/SolverXtwoimports.lean']
+src/lean/Veriftop/SolverXtwoimports.lean:4: forbidden `elab`
+src/lean/Veriftop/SolverXtwoimports.lean: import Lean`; not allowed
+src/lean/Veriftop/SolverXtwoimports.lean: import of not allowed
+src/lean/Veriftop/SolverXtwoimports.lean: import check, not allowed
+src/lean/Veriftop/SolverXtwoimports.lean: import Lean not allowed
+NOT COMPILED: compiling this solver could run its code at build time.
+LEAN FAIL: src/lean/Veriftop/SolverXtwoimports.lean:4: forbidden `elab`; src/lean/Veriftop/SolverXtwoimports.lean: import Lean`; not allowed; src/lean/Veriftop/SolverXtwoimports.lean: import of not allowed; src/lean/Veriftop/SolverXtwoimports.lean: import check, not allowed; src/lean/Veriftop/SolverXtwoimports.lean: import Lean not allowed; not compiled (build-time code or forbidden import)

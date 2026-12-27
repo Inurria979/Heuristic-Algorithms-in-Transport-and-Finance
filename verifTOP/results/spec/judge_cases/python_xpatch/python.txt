@@ -1,0 +1,8 @@
+NOTE: Python verdicts are TEST results for a non-malicious solver, not proofs.
+src/python/solver_xpatch.py:12: `import top_spec` not allowed (use `from ... import name`)
+src/python/solver_xpatch.py:15: assignment to attribute `feasible`
+$ python.exe -m mypy --config-file mypy.ini --strict --no-incremental solver_xpatch.py solver_check.py
+Success: no issues found in 2 source files
+
+NOT RUN: the solver uses constructs that could tamper with the judge.
+PYTHON FAIL: src/python/solver_xpatch.py:12: `import top_spec` not allowed (use `from ... import name`); src/python/solver_xpatch.py:15: assignment to attribute `feasible`; not run (escape constructs)

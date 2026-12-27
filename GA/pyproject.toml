@@ -1,0 +1,17 @@
+[project]
+name = "ga"
+version = "0.1.0"
+description = "Genetic algorithm for One-Max: selection operators and parameter tuning with DEAP"
+requires-python = ">=3.13"
+dependencies = [
+    "deap>=1.4.4",
+    "matplotlib>=3.11.2",
+    "numpy>=2.5.5",
+    "pandas>=3.1.2",
+    "scipy>=1.18.1",
+]
+
+[dependency-groups]
+dev = [
+    "ipykernel>=7.4.0",
+]

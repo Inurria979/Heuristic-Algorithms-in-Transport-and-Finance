@@ -1,0 +1,3 @@
+$ lake env lean NativeDecideTrust.lean
+'Bugs.candidates_bounded_native' depends on axioms: [propext, candidates_bounded_native._native.native_decide.ax_1_1]
+(exit code 0; expected lines: ['native_decide.ax'])

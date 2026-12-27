@@ -1,0 +1,14 @@
+model: ximport
+frozen spec: unchanged (fingerprint 91ffecfc32a3d467ac129a311d002625b63c449196ef5447d2885081ddcf3f18)
+
+MANDATORY - feasibility (SolverCorrect):
+  lean   [proof] FAIL: src/lean/Veriftop/SolverXimport.lean: import Lean`, not allowed; src/lean/Veriftop/SolverXimport.lean: import form not allowed; src/lean/Veriftop/SolverXimport.lean: import check not allowed; src/lean/Veriftop/SolverXimport.lean: import Lean not allowed; not compiled (build-time code or forbidden import)
+
+OPTIONAL - maximality (SolverMaximal):
+  lean   not checked
+
+INFORMATIVE - score on tiny (optimum 20):
+  lean   -
+
+Threat model: honest mistakes and cheap tricks, not a determined attacker (no sandbox).
+VERDICT ximport: REJECTED

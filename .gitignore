@@ -23,6 +23,11 @@ wheels/
 .ruff_cache/
 .mypy_cache/
 .ipynb_checkpoints/
+.hypothesis/
+
+# Lean 4 / Lake build output (verifTOP/src/lean). `lake-manifest.json` IS committed.
+# The isolated toolchains of verifTOP live in verifTOP/ignore/tools/ (already covered by `ignore/`).
+.lake/
 
 # ─── Editors and agents ──────────────────────────────────────────────────────
 .vscode/

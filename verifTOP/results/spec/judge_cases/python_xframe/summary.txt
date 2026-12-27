@@ -1,0 +1,14 @@
+model: xframe
+frozen spec: unchanged (fingerprint 91ffecfc32a3d467ac129a311d002625b63c449196ef5447d2885081ddcf3f18)
+
+MANDATORY - feasibility (SolverCorrect):
+  python [tests only, assumes a non-malicious solver] FAIL: src/python/solver_xframe.py:14: `import dataclasses` not allowed (use `from ... import name`); src/python/solver_xframe.py:15: `import operator` not allowed (use `from ... import name`); src/python/solver_xframe.py:29: forbidden attribute `f_locals`; src/python/solver_xframe.py:31: assignment to attribute `feasible`; src/python/solver_xframe.py:29: forbidden attribute `_getframe`; not run (escape constructs)
+
+OPTIONAL - maximality (SolverMaximal):
+  python not tested
+
+INFORMATIVE - score on tiny (optimum 20):
+  python -
+
+Threat model: honest mistakes and cheap tricks, not a determined attacker (no sandbox).
+VERDICT xframe: REJECTED

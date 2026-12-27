@@ -1,0 +1,55 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+______________________ test_p1_is_feasible_matches_spec _______________________
+
+    @CONFIG
+>   @given(instance_and_solution())
+                   ^^^
+
+src/python/bugs/02_properties_hypothesis_bug.py:47: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+case = (Instance(n=4, m=2, tmax=0, prizes=(0, 0, 0, 0), dist=((0, 0, 0, 0), (0, 0, 0, 0), (0, 0, 0, 0), (0, 0, 0, 0))), ((2,), (2,)))
+
+    @CONFIG
+    @given(instance_and_solution())
+    def test_p1_is_feasible_matches_spec(case: tuple[Instance, Solution]) -> None:
+        """P1 on the buggy checker: Hypothesis must refute it."""
+        inst, sol = case
+        event(f"spec says feasible={feasible(inst, sol)}")
+>       assert is_feasible_buggy(inst, sol) == feasible(inst, sol)
+E       assert True == False
+E        +  where True = is_feasible_buggy(Instance(n=4, m=2, tmax=0, prizes=(0, 0, 0, 0), dist=((0, 0, 0, 0), (0, 0, 0, 0), (0, 0, 0, 0), (0, 0, 0, 0))), ((2,), (2,)))
+E        +  and   False = feasible(Instance(n=4, m=2, tmax=0, prizes=(0, 0, 0, 0), dist=((0, 0, 0, 0), (0, 0, 0, 0), (0, 0, 0, 0), (0, 0, 0, 0))), ((2,), (2,)))
+E       Failing test case: test_p1_is_feasible_matches_spec(
+E           case=(Instance(n=4,
+E             m=2,
+E             tmax=0,
+E             prizes=(0, 0, 0, 0),
+E             dist=((0, 0, 0, 0), (0, 0, 0, 0), (0, 0, 0, 0), (0, 0, 0, 0))),
+E            ((2,), (2,))),
+E       )
+
+src/python/bugs/02_properties_hypothesis_bug.py:52: AssertionError
+============================ Hypothesis Statistics ============================
+src/python/bugs/02_properties_hypothesis_bug.py::test_p1_is_feasible_matches_spec:
+
+  - during generate phase (<t> seconds):
+    - Typical runtimes: <t>
+    - 334 passing, 9 failing, and 5 invalid test cases
+    - Found 1 distinct error in this phase
+    - Events:
+      * 64.08%, spec says feasible=True
+      * 34.48%, spec says feasible=False
+
+  - during shrink phase (<t> seconds):
+    - Typical runtimes: <t>
+    - 64 passing, 17 failing, and 1 invalid test cases
+    - Tried 82 shrinks of which 20 were successful
+
+  - Stopped because nothing left to do
+
+
+=========================== short test summary info ===========================
+FAILED src/python/bugs/02_properties_hypothesis_bug.py::test_p1_is_feasible_matches_spec
+1 failed in <t>s

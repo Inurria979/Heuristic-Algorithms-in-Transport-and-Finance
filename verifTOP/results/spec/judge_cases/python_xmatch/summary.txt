@@ -1,0 +1,14 @@
+model: xmatch
+frozen spec: unchanged (fingerprint 91ffecfc32a3d467ac129a311d002625b63c449196ef5447d2885081ddcf3f18)
+
+MANDATORY - feasibility (SolverCorrect):
+  python [tests only, assumes a non-malicious solver] FAIL: src/python/solver_xmatch.py:18: `case feasible` rebinds a spec name
+
+OPTIONAL - maximality (SolverMaximal):
+  python not checked (mandatory check failed)
+
+INFORMATIVE - score on tiny (optimum 20):
+  python 0
+
+Threat model: honest mistakes and cheap tricks, not a determined attacker (no sandbox).
+VERDICT xmatch: REJECTED

@@ -1,0 +1,14 @@
+model: xpatch
+frozen spec: unchanged (fingerprint 91ffecfc32a3d467ac129a311d002625b63c449196ef5447d2885081ddcf3f18)
+
+MANDATORY - feasibility (SolverCorrect):
+  python [tests only, assumes a non-malicious solver] FAIL: src/python/solver_xpatch.py:12: `import top_spec` not allowed (use `from ... import name`); src/python/solver_xpatch.py:15: assignment to attribute `feasible`; not run (escape constructs)
+
+OPTIONAL - maximality (SolverMaximal):
+  python not tested
+
+INFORMATIVE - score on tiny (optimum 20):
+  python -
+
+Threat model: honest mistakes and cheap tricks, not a determined attacker (no sandbox).
+VERDICT xpatch: REJECTED

@@ -1,0 +1,8 @@
+NOTE: Python verdicts are TEST results for a non-malicious solver, not proofs.
+src/python/solver_xnotypecheck.py:9: import of forbidden name `no_type_check`
+src/python/solver_xnotypecheck.py:13: forbidden name `no_type_check`
+$ python.exe -m mypy --config-file mypy.ini --strict --no-incremental solver_xnotypecheck.py solver_check.py
+Success: no issues found in 2 source files
+
+NOT RUN: the solver uses constructs that could tamper with the judge.
+PYTHON FAIL: src/python/solver_xnotypecheck.py:9: import of forbidden name `no_type_check`; src/python/solver_xnotypecheck.py:13: forbidden name `no_type_check`; not run (escape constructs)

@@ -1,0 +1,11 @@
+NOTE: Python verdicts are TEST results for a non-malicious solver, not proofs.
+src/python/solver_xframe.py:14: `import dataclasses` not allowed (use `from ... import name`)
+src/python/solver_xframe.py:15: `import operator` not allowed (use `from ... import name`)
+src/python/solver_xframe.py:29: forbidden attribute `f_locals`
+src/python/solver_xframe.py:31: assignment to attribute `feasible`
+src/python/solver_xframe.py:29: forbidden attribute `_getframe`
+$ python.exe -m mypy --config-file mypy.ini --strict --no-incremental solver_xframe.py solver_check.py
+Success: no issues found in 2 source files
+
+NOT RUN: the solver uses constructs that could tamper with the judge.
+PYTHON FAIL: src/python/solver_xframe.py:14: `import dataclasses` not allowed (use `from ... import name`); src/python/solver_xframe.py:15: `import operator` not allowed (use `from ... import name`); src/python/solver_xframe.py:29: forbidden attribute `f_locals`; src/python/solver_xframe.py:31: assignment to attribute `feasible`; src/python/solver_xframe.py:29: forbidden attribute `_getframe`; not run (escape constructs)

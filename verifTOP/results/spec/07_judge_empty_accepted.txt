@@ -1,0 +1,21 @@
+model: empty
+frozen spec: unchanged (fingerprint 91ffecfc32a3d467ac129a311d002625b63c449196ef5447d2885081ddcf3f18)
+
+MANDATORY - feasibility (SolverCorrect):
+  lean   [proof] PASS
+  verus  [proof] PASS
+  python [tests only, assumes a non-malicious solver] PASS
+
+OPTIONAL - maximality (SolverMaximal):
+  lean   not proved
+  verus  not proved
+  python held on 201/428 tested instances (not proved)
+
+INFORMATIVE - score on tiny (optimum 20):
+  lean   0
+  python 0
+
+Threat model: honest mistakes and cheap tricks, not a determined attacker (no sandbox).
+VERDICT empty: ACCEPTED
+expected ACCEPTED showing ['LEAN PASS', 'VERUS PASS', 'PYTHON PASS']: yes
+full logs in results/spec/solver_empty/

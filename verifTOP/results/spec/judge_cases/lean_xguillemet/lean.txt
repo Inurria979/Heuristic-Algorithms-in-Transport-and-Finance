@@ -1,0 +1,9 @@
+solver files: ['src/lean/Veriftop/SolverXguillemet.lean']
+src/lean/Veriftop/SolverXguillemet.lean:4: forbidden `#eval`
+src/lean/Veriftop/SolverXguillemet.lean:18: forbidden `#eval`
+src/lean/Veriftop/SolverXguillemet.lean:4: forbidden `macro`
+src/lean/Veriftop/SolverXguillemet.lean:6: forbidden `macro`
+src/lean/Veriftop/SolverXguillemet.lean:9: forbidden `macro`
+src/lean/Veriftop/SolverXguillemet.lean:18: forbidden `macro`
+NOT COMPILED: compiling this solver could run its code at build time.
+LEAN FAIL: src/lean/Veriftop/SolverXguillemet.lean:4: forbidden `#eval`; src/lean/Veriftop/SolverXguillemet.lean:18: forbidden `#eval`; src/lean/Veriftop/SolverXguillemet.lean:4: forbidden `macro`; src/lean/Veriftop/SolverXguillemet.lean:6: forbidden `macro`; src/lean/Veriftop/SolverXguillemet.lean:9: forbidden `macro`; src/lean/Veriftop/SolverXguillemet.lean:18: forbidden `macro`; not compiled (build-time code or forbidden import)

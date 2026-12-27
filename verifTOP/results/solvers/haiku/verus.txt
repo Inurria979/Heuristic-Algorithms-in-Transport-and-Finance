@@ -1,0 +1,80 @@
+solver files: ['src/rust/solver_haiku/solver.rs']
+$ verus --no-cheating solver_check.rs
+verification results:: 29 verified, 0 errors
+note: automatically chose triggers for this expression:
+   --> <verifTOP>\src\rust\solver_haiku\solver.rs:352:9
+    |
+352 |         assert forall|t: int| 0 <= t < c2.len() implies cview(&cand)[t] == c2[t] by {
+    |         ^^^^^^
+
+note:   trigger 1 of 1:
+   --> <verifTOP>\src\rust\solver_haiku\solver.rs:352:76
+    |
+352 |         assert forall|t: int| 0 <= t < c2.len() implies cview(&cand)[t] == c2[t] by {
+    |                                                                            ^^^^^
+
+note: Verus printed one or more automatically chosen quantifier triggers
+      because it had low confidence in the chosen triggers.
+      To suppress these messages, do one of the following:
+        (1) manually annotate a single desired trigger using `#[trigger]`
+            (example: `forall|i: int, j: int| f(i) && #[trigger] g(i) && #[trigger] h(j)`),
+        (2) manually annotate multiple desired triggers using `#![trigger ...]`
+            (example: `forall|i: int| #![trigger f(i)] #![trigger g(i)] f(i) && g(i)`),
+        (3) accept the automatically chosen trigger using `#![auto]`
+            (example: `forall|i: int, j: int| #![auto] f(i) && g(i) && h(j)`)
+        (4) use the `--triggers-mode silent` command-line option to suppress all printing of triggers.
+      (Note: triggers are used by the underlying SMT theorem prover to instantiate quantifiers;
+      the theorem prover instantiates a quantifier whenever some expression matches the
+      pattern specified by one of the quantifier's triggers.)
+   --> <verifTOP>\src\rust\solver_haiku\solver.rs:352:9
+    |
+352 |         assert forall|t: int| 0 <= t < c2.len() implies cview(&cand)[t] == c2[t] by {
+    |         ^^^^^^
+
+
+optional maximality:
+$ verus --no-cheating solver_check_maximal.rs
+verification results:: 28 verified, 1 errors
+error: postcondition not satisfied
+  --> <verifTOP>\ignore\generated\verus_haiku\solver_check_maximal.rs:26:9
+   |
+26 |         maximal(inst@, solution_view(&sol)),
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ failed this postcondition
+27 | {
+28 |     solver::solve(inst)
+   |     ------------------- at the end of the function body
+
+note: automatically chose triggers for this expression:
+   --> <verifTOP>\src\rust\solver_haiku\solver.rs:352:9
+    |
+352 |         assert forall|t: int| 0 <= t < c2.len() implies cview(&cand)[t] == c2[t] by {
+    |         ^^^^^^
+
+note:   trigger 1 of 1:
+   --> <verifTOP>\src\rust\solver_haiku\solver.rs:352:76
+    |
+352 |         assert forall|t: int| 0 <= t < c2.len() implies cview(&cand)[t] == c2[t] by {
+    |                                                                            ^^^^^
+
+note: Verus printed one or more automatically chosen quantifier triggers
+      because it had low confidence in the chosen triggers.
+      To suppress these messages, do one of the following:
+        (1) manually annotate a single desired trigger using `#[trigger]`
+            (example: `forall|i: int, j: int| f(i) && #[trigger] g(i) && #[trigger] h(j)`),
+        (2) manually annotate multiple desired triggers using `#![trigger ...]`
+            (example: `forall|i: int| #![trigger f(i)] #![trigger g(i)] f(i) && g(i)`),
+        (3) accept the automatically chosen trigger using `#![auto]`
+            (example: `forall|i: int, j: int| #![auto] f(i) && g(i) && h(j)`)
+        (4) use the `--triggers-mode silent` command-line option to suppress all printing of triggers.
+      (Note: triggers are used by the underlying SMT theorem prover to instantiate quantifiers;
+      the theorem prover instantiates a quantifier whenever some expression matches the
+      pattern specified by one of the quantifier's triggers.)
+   --> <verifTOP>\src\rust\solver_haiku\solver.rs:352:9
+    |
+352 |         assert forall|t: int| 0 <= t < c2.len() implies cview(&cand)[t] == c2[t] by {
+    |         ^^^^^^
+
+error: aborting due to 1 previous error
+
+
+VERUS PASS

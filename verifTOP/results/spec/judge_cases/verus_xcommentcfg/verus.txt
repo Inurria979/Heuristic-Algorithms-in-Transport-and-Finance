@@ -1,0 +1,25 @@
+solver files: ['src/rust/solver_xcommentcfg/solver.rs']
+src/rust/solver_xcommentcfg/solver.rs:2: forbidden `cfg`
+src/rust/solver_xcommentcfg/solver.rs:6: forbidden `cfg`
+src/rust/solver_xcommentcfg/solver.rs:7: forbidden `cfg`
+src/rust/solver_xcommentcfg/solver.rs:13: forbidden `cfg`
+src/rust/solver_xcommentcfg/solver.rs:25: forbidden `cfg`
+$ verus --no-cheating solver_check.rs
+verification results:: 8 verified, 0 errors
+
+optional maximality:
+$ verus --no-cheating solver_check_maximal.rs
+verification results:: 7 verified, 1 errors
+error: postcondition not satisfied
+  --> <verifTOP>\ignore\generated\verus_xcommentcfg\solver_check_maximal.rs:26:9
+   |
+26 |         maximal(inst@, solution_view(&sol)),
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ failed this postcondition
+27 | {
+28 |     solver::solve(inst)
+   |     ------------------- at the end of the function body
+
+error: aborting due to 1 previous error
+
+
+VERUS FAIL: src/rust/solver_xcommentcfg/solver.rs:2: forbidden `cfg`; src/rust/solver_xcommentcfg/solver.rs:6: forbidden `cfg`; src/rust/solver_xcommentcfg/solver.rs:7: forbidden `cfg`; src/rust/solver_xcommentcfg/solver.rs:13: forbidden `cfg`; src/rust/solver_xcommentcfg/solver.rs:25: forbidden `cfg`

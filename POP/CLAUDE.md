@@ -15,13 +15,6 @@ Enunciado en `docs/image.png`; guion del artículo en `docs/esquema_articulo.md`
 
 ## Estructura
 
-- `src/markowitz_osqp.ipynb`: entregable principal. Se ejecuta con `src/` como directorio de
-  trabajo: lee `../data/`, resuelve 2000 QP por instancia (los niveles de retorno de
-  `portefK`) y guarda `../results/figures/frontiers.{pdf,png}`.
-- `data/`: `portK.txt` (N; μ_i, σ_i por activo; `i j ρ_ij` para i ≤ j, índices desde 1) y
-  `portefK.txt` (2000 pares retorno, varianza).
-- `docs/`: artículo (`Portfolio Optimization Problem.tex` + PDF; el `.tex` busca la figura en
-  `../results/figures/`), guion y contexto del artículo, papers de referencia, transparencias.
 - `results/`: CSV y figuras del script extendido antiguo, más la figura del notebook.
 - `ignore/` (en `.gitignore`): descarga original de OR-Library, zips, script extendido
   `markowitz_osqp.py` archivado y `main.py` (importaba ese script; no funciona).

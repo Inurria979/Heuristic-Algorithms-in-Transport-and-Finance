@@ -1,0 +1,2 @@
+$ verus 02_feasibility.rs
+verification results:: 22 verified, 0 errors

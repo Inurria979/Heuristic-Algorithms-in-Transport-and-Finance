@@ -1,0 +1,22 @@
+$ python.exe -m mypy --strict --no-incremental top_spec.py top_spec_sanity.py solver_check.py solver_empty.py
+Success: no issues found in 4 source files
+
+$ python.exe top_spec_sanity.py
+ok   tiny matches data/tiny.txt
+ok   tiny is well formed
+ok   missing prize is not well formed
+ok   negative distance is not well formed
+ok   optimum lengths 14 and 12
+ok   optimum feasible
+ok   optimum scores 20
+ok   empty feasible
+ok   over tmax: only the length rule breaks
+ok   repeated across routes: only the repeat rule breaks
+ok   repeated inside a route: only the repeat rule breaks
+ok   contains start: only the customer rule breaks
+ok   contains finish: only the customer rule breaks
+ok   node out of range: only the customer rule breaks
+ok   too many routes: only the fleet rule breaks
+ok   optimum maximal
+ok   empty not maximal
+ok   [[1],[3]] feasible but not maximal

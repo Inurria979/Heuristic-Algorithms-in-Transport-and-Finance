@@ -1,7 +1,7 @@
 # Scratchpad del repositorio — traspaso entre sesiones
 
 Notas internas, en español, para que otra sesión (de Claude o de un compañero) siga desde
-aquí. Última actualización: **09-11-2026**. Las notas de un solo proyecto van en su propio
+aquí. Última actualización: **27-12-2026**. Las notas de un solo proyecto van en su propio
 `docs/` (p. ej. [`TOP/docs/scratchpad.md`](TOP/docs/scratchpad.md)); aquí va lo que afecta a
 varios proyectos o al repositorio entero.
 
@@ -325,3 +325,15 @@ lo de «solo planes gratuitos» del §6 para Gemini; las API gratuitas quedan de
   entorno heredado. `agy models` también ofrece Claude Opus/Sonnet 5.5 (cuota aparte del plan).
 - `uv run server.py --check`: el modelo de DeepSeek (`deepseek-ai/deepseek-v4.1-flash`) ya no aparece
   en NIM (NOT FOUND); no se ha tocado porque ya no está por defecto.
+
+## 9. Misma estructura en todos los proyectos (27-12-2026, sin commit)
+
+- **GA:** `GA (OneMax)/` pasa a `GA/` (`git mv`). Nuevos `README.md`, `pyproject.toml`, `uv.lock`,
+  `.python-version` (3.13, la de los notebooks), `data/` (vacía) y `results/figures/`. En los dos notebooks
+  solo cambian las seis rutas de las figuras, que iban a `src/`. Comprobado con una copia ejecutada: las
+  salidas numéricas son idénticas a las guardadas; las seis figuras salen de esa ejecución.
+- **DTOP:** los dos PDF de la raíz van a `docs/`; `src/`, `data/` y `results/` quedan vacías con `.gitkeep`.
+  Deja de ser una excepción de estructura; sigue sin código.
+- **PFSP:** creada `data/` con `.gitkeep`; siguen faltando las instancias (§4.1).
+- **VRP:** quitados dos `.gitkeep` que sobraban.
+- Se mantienen a propósito: `TOP/` sin entorno de Python y los notebooks de `PFSP/results/v1…` y `v2…` (§4.6).

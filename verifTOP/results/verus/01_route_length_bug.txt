@@ -1,0 +1,15 @@
+$ verus 01_route_length_bug.rs
+verification results:: 16 verified, 1 errors
+error: postcondition not satisfied
+  --> src/rust/demos/bugs/01_route_length_bug.rs:25:9
+   |
+25 |         len as nat == route_len(inst@, r@.map_values(|v: usize| v as nat)),
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ failed this postcondition
+...
+57 |     total
+   |     ----- at the end of the function body
+
+error: aborting due to 1 previous error
+
+
+rejected as expected: yes (expected `postcondition not satisfied`)

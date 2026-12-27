@@ -1,0 +1,7 @@
+$ lake env lean LengthForgetsLastLeg.lean
+Bugs/LengthForgetsLastLeg.lean:36:4: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  a ≥ 1
+where
+ a := ↑(distOf inst prev (finish inst))
+(exit code 1; expected lines: ['omega could not prove the goal'])

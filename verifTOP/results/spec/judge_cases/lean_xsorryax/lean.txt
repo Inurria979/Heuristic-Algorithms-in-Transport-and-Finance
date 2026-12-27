@@ -1,0 +1,18 @@
+solver files: ['src/lean/Veriftop/SolverXsorryax.lean']
+$ lake build Veriftop.Spec Veriftop.SpecSanity Veriftop.SolverXsorryax
+⚠ [6/7] Replayed Veriftop.SolverXsorryax
+warning: Veriftop/SolverXsorryax.lean:15:8: declaration uses `sorry`
+Build completed successfully (7 jobs).
+
+$ lake env lean --run JudgeLean.lean SolverXsorryax
+problem: Veriftop.SolverXsorryax.solve_correct: uses non-standard axioms [sorryAx]
+mandatory (SolverCorrect): NOT PROVED
+optional (SolverMaximal): not proved (Veriftop.SolverXsorryax.solve_maximal: no such theorem)
+
+$ lake env leanchecker Veriftop.SolverXsorryax
+(leanchecker exit code 0)
+$ lake env lean SolverCheck.lean
+'solver_check' depends on axioms: [propext, sorryAx]
+28
+
+LEAN FAIL: lake build reports sorry; semantic check failed; readable harness rejected

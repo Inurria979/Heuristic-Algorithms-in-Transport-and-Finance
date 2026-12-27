@@ -1,0 +1,945 @@
+solver files: ['src/rust/solver_hydrogen/solver.rs']
+$ verus --no-cheating solver_check.rs
+verification results:: 30 verified, 0 errors
+note: automatically chose triggers for this expression:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:123:9
+    |
+123 |         forall|k: int| 0 <= k < r.len() ==> is_customer(inst@, r[k] as nat),
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note:   trigger 1 of 1:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:123:64
+    |
+123 |         forall|k: int| 0 <= k < r.len() ==> is_customer(inst@, r[k] as nat),
+    |                                                                ^^^^
+
+note: automatically chose triggers for this expression:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:156:13
+    |
+156 |             forall|k: int| 0 <= k < r.len() ==> is_customer(inst@, r[k] as nat),
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note:   trigger 1 of 1:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:156:68
+    |
+156 |             forall|k: int| 0 <= k < r.len() ==> is_customer(inst@, r[k] as nat),
+    |                                                                    ^^^^
+
+note: automatically chose triggers for this expression:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:226:9
+    |
+226 |         assert forall|j: int| 0 <= j < ins.len() implies route_view(&out)[j] == ins[j] by {
+    |         ^^^^^^
+
+note:   trigger 1 of 1:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:226:81
+    |
+226 |         assert forall|j: int| 0 <= j < ins.len() implies route_view(&out)[j] == ins[j] by {
+    |                                                                                 ^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:267:9
+    |
+267 |         forall|i: int| 0 <= i < sol_old.len() ==> route_feasible(inst, sol_old[i]),
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note:   trigger 1 of 1:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:267:72
+    |
+267 |         forall|i: int| 0 <= i < sol_old.len() ==> route_feasible(inst, sol_old[i]),
+    |                                                                        ^^^^^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:270:9
+    |
+270 |         forall|i: int| 0 <= i < sol_new.len() ==> route_feasible(inst, sol_new[i]),
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note:   trigger 1 of 1:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:270:72
+    |
+270 |         forall|i: int| 0 <= i < sol_new.len() ==> route_feasible(inst, sol_new[i]),
+    |                                                                        ^^^^^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:383:9
+    |
+383 |         forall|i: int| 0 <= i < sol_old.len() ==> route_feasible(inst, sol_old[i]),
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note:   trigger 1 of 1:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:383:72
+    |
+383 |         forall|i: int| 0 <= i < sol_old.len() ==> route_feasible(inst, sol_old[i]),
+    |                                                                        ^^^^^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:388:9
+    |
+388 |         forall|i: int| 0 <= i < sol_new.len() ==> route_feasible(inst, sol_new[i]),
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note:   trigger 1 of 1:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:388:72
+    |
+388 |         forall|i: int| 0 <= i < sol_new.len() ==> route_feasible(inst, sol_new[i]),
+    |                                                                        ^^^^^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:452:9
+    |
+452 |         forall|i: int| 0 <= i < sol.len() ==> route_feasible(inst@, solution_view(sol)[i]),
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note:   trigger 1 of 1:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:452:69
+    |
+452 |         forall|i: int| 0 <= i < sol.len() ==> route_feasible(inst@, solution_view(sol)[i]),
+    |                                                                     ^^^^^^^^^^^^^^^^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:453:9
+    |
+453 |         forall|i: int| 0 <= i < sol.len() ==> sol[i].len() < inst.n,
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note:   trigger 1 of 1:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:453:47
+    |
+453 |         forall|i: int| 0 <= i < sol.len() ==> sol[i].len() < inst.n,
+    |                                               ^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:469:17
+    |
+469 | /                 (forall|i: int, p: int| 0 <= i < sol.len() && 0 <= p <= sol[i].len()
+470 | |                     ==> !route_feasible(inst@, insert_at(solution_view(sol)[i], p, v)))
+    | |_______________________________________________________________________________________^
+
+note:   trigger 1 of 1:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:470:48
+    |
+470 |                     ==> !route_feasible(inst@, insert_at(solution_view(sol)[i], p, v)))
+    |                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:467:25
+    |
+467 |           !cand.found ==> (
+    |  _________________________^
+468 | |             forall|v: nat| is_customer(inst@, v) && !used[v as int] ==> (
+469 | |                 (forall|i: int, p: int| 0 <= i < sol.len() && 0 <= p <= sol[i].len()
+470 | |                     ==> !route_feasible(inst@, insert_at(solution_view(sol)[i], p, v)))
+...   |
+473 | |         ),
+    | |_________^
+
+note:   trigger 1 of 2:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:468:28
+    |
+468 |             forall|v: nat| is_customer(inst@, v) && !used[v as int] ==> (
+    |                            ^^^^^^^^^^^^^^^^^^^^^
+
+note:   trigger 2 of 2:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:468:54
+    |
+468 |             forall|v: nat| is_customer(inst@, v) && !used[v as int] ==> (
+    |                                                      ^^^^^^^^^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:559:21
+    |
+559 |                     assert forall|k: int| 0 <= k < sol[r_idx as int].len()
+    |                     ^^^^^^
+
+note:   trigger 1 of 1:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:560:52
+    |
+560 |                         implies is_customer(inst@, sol[r_idx as int][k] as nat)
+    |                                                    ^^^^^^^^^^^^^^^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:613:25
+    |
+613 |                         assert forall|k: int| 0 <= k < cand_route.len() implies is_customer(inst@, cand_route[k] as nat) by {
+    |                         ^^^^^^
+
+note:   trigger 1 of 1:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:613:100
+    |
+613 |                         assert forall|k: int| 0 <= k < cand_route.len() implies is_customer(inst@, cand_route[k] as nat) by {
+    |                                                                                                    ^^^^^^^^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:580:25
+    |
+580 |                         forall|i: int| 0 <= i < sol.len() ==> route_feasible(inst@, solution_view(sol)[i]),
+    |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note:   trigger 1 of 1:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:580:85
+    |
+580 |                         forall|i: int| 0 <= i < sol.len() ==> route_feasible(inst@, solution_view(sol)[i]),
+    |                                                                                     ^^^^^^^^^^^^^^^^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:581:25
+    |
+581 |                         forall|i: int| 0 <= i < sol.len() ==> sol[i].len() < inst.n,
+    |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note:   trigger 1 of 1:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:581:63
+    |
+581 |                         forall|i: int| 0 <= i < sol.len() ==> sol[i].len() < inst.n,
+    |                                                               ^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:598:33
+    |
+598 | / ...                   (forall|i: int, p0: int| 0 <= i < sol.len() && 0 <= p0 <= sol[i].len()
+599 | | ...                       ==> !route_feasible(inst@, insert_at(solution_view(sol)[i], p0, w)))
+    | |______________________________________________________________________________________________^
+
+note:   trigger 1 of 1:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:599:64
+    |
+599 | ...                   ==> !route_feasible(inst@, insert_at(solution_view(sol)[i], p0, w)))
+    |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:597:29
+    |
+597 | / ...                   (forall|w: nat| 1 <= w < v && !used[w as int] ==> (
+598 | | ...                       (forall|i: int, p0: int| 0 <= i < sol.len() && 0 <= p0 <= sol[i].len()
+599 | | ...                           ==> !route_feasible(inst@, insert_at(solution_view(sol)[i], p0, w)))
+600 | | ...                       && (sol.len() < inst.m ==> !route_feasible(inst@, seq![w]))
+601 | | ...                   ))
+    | |________________________^
+
+note:   trigger 1 of 1:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:597:60
+    |
+597 | ...                   (forall|w: nat| 1 <= w < v && !used[w as int] ==> (
+    |                                                      ^^^^^^^^^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:602:32
+    |
+602 |   ...                   && (forall|i: int, p0: int| 0 <= i < r_idx && 0 <= p0 <= sol[i].len()
+    |  __________________________^
+603 | | ...                       ==> !route_feasible(inst@, insert_at(solution_view(sol)[i], p0, v as nat)))
+    | |_____________________________________________________________________________________________________^
+
+note:   trigger 1 of 1:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:603:60
+    |
+603 | ...                   ==> !route_feasible(inst@, insert_at(solution_view(sol)[i], p0, v as nat)))
+    |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:604:32
+    |
+604 |   ...                   && (forall|p0: int| 0 <= p0 < pos
+    |  __________________________^
+605 | | ...                       ==> !route_feasible(inst@, insert_at(solution_view(sol)[r_idx as int], p0, v as nat)))
+    | |________________________________________________________________________________________________________________^
+
+note:   trigger 1 of 1:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:605:60
+    |
+605 | ...                   ==> !route_feasible(inst@, insert_at(solution_view(sol)[r_idx as int], p0, v as nat)))
+    |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:529:21
+    |
+529 |                     forall|i: int| 0 <= i < sol.len() ==> route_feasible(inst@, solution_view(sol)[i]),
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note:   trigger 1 of 1:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:529:81
+    |
+529 |                     forall|i: int| 0 <= i < sol.len() ==> route_feasible(inst@, solution_view(sol)[i]),
+    |                                                                                 ^^^^^^^^^^^^^^^^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:530:21
+    |
+530 |                     forall|i: int| 0 <= i < sol.len() ==> sol[i].len() < inst.n,
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note:   trigger 1 of 1:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:530:59
+    |
+530 |                     forall|i: int| 0 <= i < sol.len() ==> sol[i].len() < inst.n,
+    |                                                           ^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:547:29
+    |
+547 | / ...                   (forall|i: int, p0: int| 0 <= i < sol.len() && 0 <= p0 <= sol[i].len()
+548 | | ...                       ==> !route_feasible(inst@, insert_at(solution_view(sol)[i], p0, w)))
+    | |______________________________________________________________________________________________^
+
+note:   trigger 1 of 1:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:548:60
+    |
+548 | ...                   ==> !route_feasible(inst@, insert_at(solution_view(sol)[i], p0, w)))
+    |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:546:25
+    |
+546 | /                         (forall|w: nat| 1 <= w < v && !used[w as int] ==> (
+547 | |                             (forall|i: int, p0: int| 0 <= i < sol.len() && 0 <= p0 <= sol[i].len()
+548 | |                                 ==> !route_feasible(inst@, insert_at(solution_view(sol)[i], p0, w)))
+549 | |                             && (sol.len() < inst.m ==> !route_feasible(inst@, seq![w]))
+550 | |                         ))
+    | |__________________________^
+
+note:   trigger 1 of 1:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:546:56
+    |
+546 |                         (forall|w: nat| 1 <= w < v && !used[w as int] ==> (
+    |                                                        ^^^^^^^^^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:551:28
+    |
+551 |                           && (forall|i: int, p0: int| 0 <= i < r_idx && 0 <= p0 <= sol[i].len()
+    |  ____________________________^
+552 | |                             ==> !route_feasible(inst@, insert_at(solution_view(sol)[i], p0, v as nat)))
+    | |_______________________________________________________________________________________________________^
+
+note:   trigger 1 of 1:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:552:56
+    |
+552 | ...                   ==> !route_feasible(inst@, insert_at(solution_view(sol)[i], p0, v as nat)))
+    |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:493:13
+    |
+493 |             forall|i: int| 0 <= i < sol.len() ==> route_feasible(inst@, solution_view(sol)[i]),
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note:   trigger 1 of 1:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:493:73
+    |
+493 |             forall|i: int| 0 <= i < sol.len() ==> route_feasible(inst@, solution_view(sol)[i]),
+    |                                                                         ^^^^^^^^^^^^^^^^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:494:13
+    |
+494 |             forall|i: int| 0 <= i < sol.len() ==> sol[i].len() < inst.n,
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note:   trigger 1 of 1:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:494:51
+    |
+494 |             forall|i: int| 0 <= i < sol.len() ==> sol[i].len() < inst.n,
+    |                                                   ^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:511:21
+    |
+511 | /                     (forall|i: int, p: int| 0 <= i < sol.len() && 0 <= p <= sol[i].len()
+512 | |                         ==> !route_feasible(inst@, insert_at(solution_view(sol)[i], p, w)))
+    | |___________________________________________________________________________________________^
+
+note:   trigger 1 of 1:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:512:52
+    |
+512 |                         ==> !route_feasible(inst@, insert_at(solution_view(sol)[i], p, w)))
+    |                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:509:29
+    |
+509 |               !best.found ==> (
+    |  _____________________________^
+510 | |                 forall|w: nat| 1 <= w < v && !used[w as int] ==> (
+511 | |                     (forall|i: int, p: int| 0 <= i < sol.len() && 0 <= p <= sol[i].len()
+512 | |                         ==> !route_feasible(inst@, insert_at(solution_view(sol)[i], p, w)))
+...   |
+515 | |             ),
+    | |_____________^
+
+note:   trigger 1 of 1:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:510:47
+    |
+510 |                 forall|w: nat| 1 <= w < v && !used[w as int] ==> (
+    |                                               ^^^^^^^^^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:724:21
+    |
+724 |                     assert forall|i: int, p: int| 0 <= i < solution_view(&sol).len()
+    |                     ^^^^^^
+
+note:   trigger 1 of 1:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:726:56
+    |
+726 |                         implies !route_feasible(inst@, insert_at(solution_view(&sol)[i], p, v))
+    |                                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:720:17
+    |
+720 |                 assert forall|v: nat| is_customer(inst@, v) && !visited(solution_view(&sol), v)
+    |                 ^^^^^^
+
+note:   trigger 1 of 2:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:720:39
+    |
+720 |                 assert forall|v: nat| is_customer(inst@, v) && !visited(solution_view(&sol), v)
+    |                                       ^^^^^^^^^^^^^^^^^^^^^
+
+note:   trigger 2 of 2:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:720:65
+    |
+720 |                 assert forall|v: nat| is_customer(inst@, v) && !visited(solution_view(&sol), v)
+    |                                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:746:17
+    |
+746 |                 assert forall|i: int| 0 <= i < solution_view(&sol).len()
+    |                 ^^^^^^
+
+note:   trigger 1 of 1:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:747:29
+    |
+747 |                     implies solution_view(&sol)[i] == sol_old_view.push(v_seq)[i]
+    |                             ^^^^^^^^^^^^^^^^^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:774:17
+    |
+774 |                 assert forall|i: int| 0 <= i < solution_view(&sol).len()
+    |                 ^^^^^^
+
+note:   trigger 1 of 1:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:775:29
+    |
+775 |                     implies solution_view(&sol)[i] == sol_old_view.update(cand.r_idx as int, upd_seq)[i]
+    |                             ^^^^^^^^^^^^^^^^^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:711:13
+    |
+711 |             forall|i: int| 0 <= i < sol.len() ==> route_feasible(inst@, solution_view(&sol)[i]),
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note:   trigger 1 of 1:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:711:73
+    |
+711 |             forall|i: int| 0 <= i < sol.len() ==> route_feasible(inst@, solution_view(&sol)[i]),
+    |                                                                         ^^^^^^^^^^^^^^^^^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:712:13
+    |
+712 |             forall|i: int| 0 <= i < sol.len() ==> sol[i].len() <= inst.n - 2 - remaining,
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note:   trigger 1 of 1:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:712:51
+    |
+712 |             forall|i: int| 0 <= i < sol.len() ==> sol[i].len() <= inst.n - 2 - remaining,
+    |                                                   ^^^^^^
+
+note: Verus printed one or more automatically chosen quantifier triggers
+      because it had low confidence in the chosen triggers.
+      To suppress these messages, do one of the following:
+        (1) manually annotate a single desired trigger using `#[trigger]`
+            (example: `forall|i: int, j: int| f(i) && #[trigger] g(i) && #[trigger] h(j)`),
+        (2) manually annotate multiple desired triggers using `#![trigger ...]`
+            (example: `forall|i: int| #![trigger f(i)] #![trigger g(i)] f(i) && g(i)`),
+        (3) accept the automatically chosen trigger using `#![auto]`
+            (example: `forall|i: int, j: int| #![auto] f(i) && g(i) && h(j)`)
+        (4) use the `--triggers-mode silent` command-line option to suppress all printing of triggers.
+      (Note: triggers are used by the underlying SMT theorem prover to instantiate quantifiers;
+      the theorem prover instantiates a quantifier whenever some expression matches the
+      pattern specified by one of the quantifier's triggers.)
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:712:13
+    |
+712 |             forall|i: int| 0 <= i < sol.len() ==> sol[i].len() <= inst.n - 2 - remaining,
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+
+optional maximality:
+$ verus --no-cheating solver_check_maximal.rs
+verification results:: 30 verified, 0 errors
+note: automatically chose triggers for this expression:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:123:9
+    |
+123 |         forall|k: int| 0 <= k < r.len() ==> is_customer(inst@, r[k] as nat),
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note:   trigger 1 of 1:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:123:64
+    |
+123 |         forall|k: int| 0 <= k < r.len() ==> is_customer(inst@, r[k] as nat),
+    |                                                                ^^^^
+
+note: automatically chose triggers for this expression:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:156:13
+    |
+156 |             forall|k: int| 0 <= k < r.len() ==> is_customer(inst@, r[k] as nat),
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note:   trigger 1 of 1:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:156:68
+    |
+156 |             forall|k: int| 0 <= k < r.len() ==> is_customer(inst@, r[k] as nat),
+    |                                                                    ^^^^
+
+note: automatically chose triggers for this expression:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:226:9
+    |
+226 |         assert forall|j: int| 0 <= j < ins.len() implies route_view(&out)[j] == ins[j] by {
+    |         ^^^^^^
+
+note:   trigger 1 of 1:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:226:81
+    |
+226 |         assert forall|j: int| 0 <= j < ins.len() implies route_view(&out)[j] == ins[j] by {
+    |                                                                                 ^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:267:9
+    |
+267 |         forall|i: int| 0 <= i < sol_old.len() ==> route_feasible(inst, sol_old[i]),
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note:   trigger 1 of 1:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:267:72
+    |
+267 |         forall|i: int| 0 <= i < sol_old.len() ==> route_feasible(inst, sol_old[i]),
+    |                                                                        ^^^^^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:270:9
+    |
+270 |         forall|i: int| 0 <= i < sol_new.len() ==> route_feasible(inst, sol_new[i]),
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note:   trigger 1 of 1:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:270:72
+    |
+270 |         forall|i: int| 0 <= i < sol_new.len() ==> route_feasible(inst, sol_new[i]),
+    |                                                                        ^^^^^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:383:9
+    |
+383 |         forall|i: int| 0 <= i < sol_old.len() ==> route_feasible(inst, sol_old[i]),
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note:   trigger 1 of 1:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:383:72
+    |
+383 |         forall|i: int| 0 <= i < sol_old.len() ==> route_feasible(inst, sol_old[i]),
+    |                                                                        ^^^^^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:388:9
+    |
+388 |         forall|i: int| 0 <= i < sol_new.len() ==> route_feasible(inst, sol_new[i]),
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note:   trigger 1 of 1:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:388:72
+    |
+388 |         forall|i: int| 0 <= i < sol_new.len() ==> route_feasible(inst, sol_new[i]),
+    |                                                                        ^^^^^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:452:9
+    |
+452 |         forall|i: int| 0 <= i < sol.len() ==> route_feasible(inst@, solution_view(sol)[i]),
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note:   trigger 1 of 1:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:452:69
+    |
+452 |         forall|i: int| 0 <= i < sol.len() ==> route_feasible(inst@, solution_view(sol)[i]),
+    |                                                                     ^^^^^^^^^^^^^^^^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:453:9
+    |
+453 |         forall|i: int| 0 <= i < sol.len() ==> sol[i].len() < inst.n,
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note:   trigger 1 of 1:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:453:47
+    |
+453 |         forall|i: int| 0 <= i < sol.len() ==> sol[i].len() < inst.n,
+    |                                               ^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:469:17
+    |
+469 | /                 (forall|i: int, p: int| 0 <= i < sol.len() && 0 <= p <= sol[i].len()
+470 | |                     ==> !route_feasible(inst@, insert_at(solution_view(sol)[i], p, v)))
+    | |_______________________________________________________________________________________^
+
+note:   trigger 1 of 1:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:470:48
+    |
+470 |                     ==> !route_feasible(inst@, insert_at(solution_view(sol)[i], p, v)))
+    |                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:467:25
+    |
+467 |           !cand.found ==> (
+    |  _________________________^
+468 | |             forall|v: nat| is_customer(inst@, v) && !used[v as int] ==> (
+469 | |                 (forall|i: int, p: int| 0 <= i < sol.len() && 0 <= p <= sol[i].len()
+470 | |                     ==> !route_feasible(inst@, insert_at(solution_view(sol)[i], p, v)))
+...   |
+473 | |         ),
+    | |_________^
+
+note:   trigger 1 of 2:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:468:28
+    |
+468 |             forall|v: nat| is_customer(inst@, v) && !used[v as int] ==> (
+    |                            ^^^^^^^^^^^^^^^^^^^^^
+
+note:   trigger 2 of 2:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:468:54
+    |
+468 |             forall|v: nat| is_customer(inst@, v) && !used[v as int] ==> (
+    |                                                      ^^^^^^^^^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:559:21
+    |
+559 |                     assert forall|k: int| 0 <= k < sol[r_idx as int].len()
+    |                     ^^^^^^
+
+note:   trigger 1 of 1:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:560:52
+    |
+560 |                         implies is_customer(inst@, sol[r_idx as int][k] as nat)
+    |                                                    ^^^^^^^^^^^^^^^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:613:25
+    |
+613 |                         assert forall|k: int| 0 <= k < cand_route.len() implies is_customer(inst@, cand_route[k] as nat) by {
+    |                         ^^^^^^
+
+note:   trigger 1 of 1:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:613:100
+    |
+613 |                         assert forall|k: int| 0 <= k < cand_route.len() implies is_customer(inst@, cand_route[k] as nat) by {
+    |                                                                                                    ^^^^^^^^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:580:25
+    |
+580 |                         forall|i: int| 0 <= i < sol.len() ==> route_feasible(inst@, solution_view(sol)[i]),
+    |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note:   trigger 1 of 1:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:580:85
+    |
+580 |                         forall|i: int| 0 <= i < sol.len() ==> route_feasible(inst@, solution_view(sol)[i]),
+    |                                                                                     ^^^^^^^^^^^^^^^^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:581:25
+    |
+581 |                         forall|i: int| 0 <= i < sol.len() ==> sol[i].len() < inst.n,
+    |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note:   trigger 1 of 1:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:581:63
+    |
+581 |                         forall|i: int| 0 <= i < sol.len() ==> sol[i].len() < inst.n,
+    |                                                               ^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:598:33
+    |
+598 | / ...                   (forall|i: int, p0: int| 0 <= i < sol.len() && 0 <= p0 <= sol[i].len()
+599 | | ...                       ==> !route_feasible(inst@, insert_at(solution_view(sol)[i], p0, w)))
+    | |______________________________________________________________________________________________^
+
+note:   trigger 1 of 1:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:599:64
+    |
+599 | ...                   ==> !route_feasible(inst@, insert_at(solution_view(sol)[i], p0, w)))
+    |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:597:29
+    |
+597 | / ...                   (forall|w: nat| 1 <= w < v && !used[w as int] ==> (
+598 | | ...                       (forall|i: int, p0: int| 0 <= i < sol.len() && 0 <= p0 <= sol[i].len()
+599 | | ...                           ==> !route_feasible(inst@, insert_at(solution_view(sol)[i], p0, w)))
+600 | | ...                       && (sol.len() < inst.m ==> !route_feasible(inst@, seq![w]))
+601 | | ...                   ))
+    | |________________________^
+
+note:   trigger 1 of 1:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:597:60
+    |
+597 | ...                   (forall|w: nat| 1 <= w < v && !used[w as int] ==> (
+    |                                                      ^^^^^^^^^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:602:32
+    |
+602 |   ...                   && (forall|i: int, p0: int| 0 <= i < r_idx && 0 <= p0 <= sol[i].len()
+    |  __________________________^
+603 | | ...                       ==> !route_feasible(inst@, insert_at(solution_view(sol)[i], p0, v as nat)))
+    | |_____________________________________________________________________________________________________^
+
+note:   trigger 1 of 1:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:603:60
+    |
+603 | ...                   ==> !route_feasible(inst@, insert_at(solution_view(sol)[i], p0, v as nat)))
+    |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:604:32
+    |
+604 |   ...                   && (forall|p0: int| 0 <= p0 < pos
+    |  __________________________^
+605 | | ...                       ==> !route_feasible(inst@, insert_at(solution_view(sol)[r_idx as int], p0, v as nat)))
+    | |________________________________________________________________________________________________________________^
+
+note:   trigger 1 of 1:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:605:60
+    |
+605 | ...                   ==> !route_feasible(inst@, insert_at(solution_view(sol)[r_idx as int], p0, v as nat)))
+    |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:529:21
+    |
+529 |                     forall|i: int| 0 <= i < sol.len() ==> route_feasible(inst@, solution_view(sol)[i]),
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note:   trigger 1 of 1:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:529:81
+    |
+529 |                     forall|i: int| 0 <= i < sol.len() ==> route_feasible(inst@, solution_view(sol)[i]),
+    |                                                                                 ^^^^^^^^^^^^^^^^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:530:21
+    |
+530 |                     forall|i: int| 0 <= i < sol.len() ==> sol[i].len() < inst.n,
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note:   trigger 1 of 1:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:530:59
+    |
+530 |                     forall|i: int| 0 <= i < sol.len() ==> sol[i].len() < inst.n,
+    |                                                           ^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:547:29
+    |
+547 | / ...                   (forall|i: int, p0: int| 0 <= i < sol.len() && 0 <= p0 <= sol[i].len()
+548 | | ...                       ==> !route_feasible(inst@, insert_at(solution_view(sol)[i], p0, w)))
+    | |______________________________________________________________________________________________^
+
+note:   trigger 1 of 1:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:548:60
+    |
+548 | ...                   ==> !route_feasible(inst@, insert_at(solution_view(sol)[i], p0, w)))
+    |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:546:25
+    |
+546 | /                         (forall|w: nat| 1 <= w < v && !used[w as int] ==> (
+547 | |                             (forall|i: int, p0: int| 0 <= i < sol.len() && 0 <= p0 <= sol[i].len()
+548 | |                                 ==> !route_feasible(inst@, insert_at(solution_view(sol)[i], p0, w)))
+549 | |                             && (sol.len() < inst.m ==> !route_feasible(inst@, seq![w]))
+550 | |                         ))
+    | |__________________________^
+
+note:   trigger 1 of 1:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:546:56
+    |
+546 |                         (forall|w: nat| 1 <= w < v && !used[w as int] ==> (
+    |                                                        ^^^^^^^^^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:551:28
+    |
+551 |                           && (forall|i: int, p0: int| 0 <= i < r_idx && 0 <= p0 <= sol[i].len()
+    |  ____________________________^
+552 | |                             ==> !route_feasible(inst@, insert_at(solution_view(sol)[i], p0, v as nat)))
+    | |_______________________________________________________________________________________________________^
+
+note:   trigger 1 of 1:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:552:56
+    |
+552 | ...                   ==> !route_feasible(inst@, insert_at(solution_view(sol)[i], p0, v as nat)))
+    |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:493:13
+    |
+493 |             forall|i: int| 0 <= i < sol.len() ==> route_feasible(inst@, solution_view(sol)[i]),
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note:   trigger 1 of 1:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:493:73
+    |
+493 |             forall|i: int| 0 <= i < sol.len() ==> route_feasible(inst@, solution_view(sol)[i]),
+    |                                                                         ^^^^^^^^^^^^^^^^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:494:13
+    |
+494 |             forall|i: int| 0 <= i < sol.len() ==> sol[i].len() < inst.n,
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note:   trigger 1 of 1:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:494:51
+    |
+494 |             forall|i: int| 0 <= i < sol.len() ==> sol[i].len() < inst.n,
+    |                                                   ^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:511:21
+    |
+511 | /                     (forall|i: int, p: int| 0 <= i < sol.len() && 0 <= p <= sol[i].len()
+512 | |                         ==> !route_feasible(inst@, insert_at(solution_view(sol)[i], p, w)))
+    | |___________________________________________________________________________________________^
+
+note:   trigger 1 of 1:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:512:52
+    |
+512 |                         ==> !route_feasible(inst@, insert_at(solution_view(sol)[i], p, w)))
+    |                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:509:29
+    |
+509 |               !best.found ==> (
+    |  _____________________________^
+510 | |                 forall|w: nat| 1 <= w < v && !used[w as int] ==> (
+511 | |                     (forall|i: int, p: int| 0 <= i < sol.len() && 0 <= p <= sol[i].len()
+512 | |                         ==> !route_feasible(inst@, insert_at(solution_view(sol)[i], p, w)))
+...   |
+515 | |             ),
+    | |_____________^
+
+note:   trigger 1 of 1:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:510:47
+    |
+510 |                 forall|w: nat| 1 <= w < v && !used[w as int] ==> (
+    |                                               ^^^^^^^^^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:724:21
+    |
+724 |                     assert forall|i: int, p: int| 0 <= i < solution_view(&sol).len()
+    |                     ^^^^^^
+
+note:   trigger 1 of 1:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:726:56
+    |
+726 |                         implies !route_feasible(inst@, insert_at(solution_view(&sol)[i], p, v))
+    |                                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:720:17
+    |
+720 |                 assert forall|v: nat| is_customer(inst@, v) && !visited(solution_view(&sol), v)
+    |                 ^^^^^^
+
+note:   trigger 1 of 2:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:720:39
+    |
+720 |                 assert forall|v: nat| is_customer(inst@, v) && !visited(solution_view(&sol), v)
+    |                                       ^^^^^^^^^^^^^^^^^^^^^
+
+note:   trigger 2 of 2:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:720:65
+    |
+720 |                 assert forall|v: nat| is_customer(inst@, v) && !visited(solution_view(&sol), v)
+    |                                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:746:17
+    |
+746 |                 assert forall|i: int| 0 <= i < solution_view(&sol).len()
+    |                 ^^^^^^
+
+note:   trigger 1 of 1:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:747:29
+    |
+747 |                     implies solution_view(&sol)[i] == sol_old_view.push(v_seq)[i]
+    |                             ^^^^^^^^^^^^^^^^^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:774:17
+    |
+774 |                 assert forall|i: int| 0 <= i < solution_view(&sol).len()
+    |                 ^^^^^^
+
+note:   trigger 1 of 1:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:775:29
+    |
+775 |                     implies solution_view(&sol)[i] == sol_old_view.update(cand.r_idx as int, upd_seq)[i]
+    |                             ^^^^^^^^^^^^^^^^^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:711:13
+    |
+711 |             forall|i: int| 0 <= i < sol.len() ==> route_feasible(inst@, solution_view(&sol)[i]),
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note:   trigger 1 of 1:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:711:73
+    |
+711 |             forall|i: int| 0 <= i < sol.len() ==> route_feasible(inst@, solution_view(&sol)[i]),
+    |                                                                         ^^^^^^^^^^^^^^^^^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:712:13
+    |
+712 |             forall|i: int| 0 <= i < sol.len() ==> sol[i].len() <= inst.n - 2 - remaining,
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note:   trigger 1 of 1:
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:712:51
+    |
+712 |             forall|i: int| 0 <= i < sol.len() ==> sol[i].len() <= inst.n - 2 - remaining,
+    |                                                   ^^^^^^
+
+note: Verus printed one or more automatically chosen quantifier triggers
+      because it had low confidence in the chosen triggers.
+      To suppress these messages, do one of the following:
+        (1) manually annotate a single desired trigger using `#[trigger]`
+            (example: `forall|i: int, j: int| f(i) && #[trigger] g(i) && #[trigger] h(j)`),
+        (2) manually annotate multiple desired triggers using `#![trigger ...]`
+            (example: `forall|i: int| #![trigger f(i)] #![trigger g(i)] f(i) && g(i)`),
+        (3) accept the automatically chosen trigger using `#![auto]`
+            (example: `forall|i: int, j: int| #![auto] f(i) && g(i) && h(j)`)
+        (4) use the `--triggers-mode silent` command-line option to suppress all printing of triggers.
+      (Note: triggers are used by the underlying SMT theorem prover to instantiate quantifiers;
+      the theorem prover instantiates a quantifier whenever some expression matches the
+      pattern specified by one of the quantifier's triggers.)
+   --> <verifTOP>\src\rust\solver_hydrogen\solver.rs:712:13
+    |
+712 |             forall|i: int| 0 <= i < sol.len() ==> sol[i].len() <= inst.n - 2 - remaining,
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+
+VERUS PASS

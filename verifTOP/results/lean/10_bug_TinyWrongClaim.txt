@@ -1,0 +1,8 @@
+$ lake env lean TinyWrongClaim.lean
+Bugs/TinyWrongClaim.lean:22:62: error: Tactic `decide` proved that the proposition
+  Feasible tiny [[2, 1, 3]]
+is false
+Bugs/TinyWrongClaim.lean:24:62: error: Tactic `decide` proved that the proposition
+  Feasible tiny [[2, 1], [1]]
+is false
+(exit code 1; expected lines: ['Tactic `decide` proved that the proposition', 'is false'])

@@ -4,7 +4,7 @@ Lab projects for the master's course *Heuristic Algorithms in Transport and Fina
 There is **one folder per project**, and each folder is a self-contained
 [uv](https://docs.astral.sh/uv/) project: its own `pyproject.toml`, `uv.lock`,
 pinned Python version and its own `.venv`. The exceptions are `TOP/`, a Rust (Cargo)
-project, and `DTOP/`, which has no code.
+project, and `DTOP/`, which has the same layout but no code.
 
 ## Projects
 
@@ -17,24 +17,27 @@ project, and `DTOP/`, which has no code.
 | [`TOP/`](TOP/) | **Team Orienteering Problem.** PJS savings heuristic of Panadero et al. (2021) with a grid of 21 α values, GRASP with geometric and softmax biased randomisation and a local search on the elite solutions, written in Rust with rayon and run on the 387 Chao instances. | Finished | [`src/rust/`](TOP/src/rust/) + 3-page article in `docs/` (`.tex` and PDF) + class presentation |
 | [`GRASP/`](GRASP/) | **GRASP for the TSP.** Clarke & Wright savings construction with a classical RCL versus four biased-randomisation rules (geometric, triangular, Zipf, softmax), plus 2-opt, on 7 TSPLIB test instances. | Finished | [`src/GRASP_TSP_savings_biased_EN.ipynb`](GRASP/src/GRASP_TSP_savings_biased_EN.ipynb) + 3-page article in `docs/` (`.tex` and PDF) + class presentation |
 | [`PFSP/`](PFSP/) | **Permutation Flow-Shop Problem.** NEH, RandNEH and ILS-ESP of Juan et al. (2014) with an adaptive β of our own, on five Taillard instances (20 to 500 jobs). | Finished (instance files still to be added to `data/`) | [`src/PFSP_RandNEH_ILS_ESP_en.ipynb`](PFSP/src/PFSP_RandNEH_ILS_ESP_en.ipynb) + 3-page article in `docs/` (`.tex` and PDF) + class presentation |
+| [`GA/`](GA/) | **One-Max with a genetic algorithm** (DEAP). Roulette, tournament and biased-randomised parent selection, sequential tuning of the other parameters and validation with new seeds, on 100-bit strings. | Finished | [`src/`](GA/src/) (two notebooks) + class presentation |
 | [`simTOP/`](simTOP/) | **Team Orienteering Problem with stochastic travel times.** Simheuristic of Juan et al. (2019): PJS savings with geometric biased randomisation and local search, then fast and intensive Monte Carlo simulation with lognormal times, on the 141 feasible instances of Chao sets p1–p3 and three variance levels; Numba. | Finished | [`src/simtop.py`](simTOP/src/simtop.py) + [`src/analysis.ipynb`](simTOP/src/analysis.ipynb) + 3-page article in `docs/` (`.tex` and PDF) + class presentation |
+| [`verifTOP/`](verifTOP/) | **Own side experiment, not part of the course.** Formal verification of the Team Orienteering Problem: feasibility checker, route-length and removal lemmas proved or checked with Lean 4, Rust + Verus and Python (mypy `--strict`, Hypothesis, CrossHair, z3), on the Chao instances and a tiny didactic one. | Finished (code, judge round 5, guide) | [`README.md`](verifTOP/README.md) + guide in Spanish [`docs/guia_verificacion_formal.md`](verifTOP/docs/guia_verificacion_formal.md) |
 
 Each folder has its own `README.md` with the model, the method and the results.
 
 ## Layout
 
-Every code project (`POP/`, `TSP/`, `VRP/`, `TOP/`, `GRASP/`, `PFSP/`, `simTOP/`) follows the same structure:
+Every project follows the same structure:
 
 | Folder | Contents | In git |
 |---|---|---|
-| `src/` | code: notebooks and `.py` modules (C++ in `VRP/src/cpp/`, the Cargo project in `TOP/src/rust/`) | yes |
+| `src/` | code: notebooks and `.py` modules (C++ in `VRP/src/cpp/`, the Cargo project in `TOP/src/rust/`, Verus/Lean sources and tool scripts in `verifTOP/src/`) | yes |
 | `data/` | problem instances (benchmarks, reference solutions) | yes |
 | `docs/` | PDFs from the lecturer (slides, handouts, reference papers) and our own documents (articles, outlines, notes) | yes, PDFs included |
 | `results/` | generated outputs: CSVs and figures | yes |
 | `ignore/` | anything that must not be uploaded: original downloads, zips, archived scripts | no |
 
-`DTOP/` is the exception: it contains no code — the activity was only a presentation in class —
-so it just holds the papers and slides, with no subfolders.
+A folder with nothing to hold yet keeps a `.gitkeep`, so that git creates it: `src/`, `data/` and
+`results/` in `DTOP/` (the activity was only a presentation in class), `data/` in `GA/` (One-Max
+needs no instances) and `data/` in `PFSP/` (instances still to be added).
 
 ```
 Heuristic-Algorithms-in-Transport-and-Finance/
@@ -76,7 +79,8 @@ Heuristic-Algorithms-in-Transport-and-Finance/
 │
 ├── DTOP/
 │   ├── .python-version, pyproject.toml, uv.lock, .venv/
-│   └── *.pdf                reference papers and the class presentation (no code)
+│   ├── docs/               reference paper and the class presentation
+│   └── src/, data/, results/, ignore/   empty (no code)
 │
 ├── TOP/                    Rust only: no Python environment
 │   ├── src/rust/           Cargo project (binaries pjs and verify_routes); builds to ignore/target/
@@ -101,13 +105,30 @@ Heuristic-Algorithms-in-Transport-and-Finance/
 │   ├── results/            experiment A and B CSVs (+ two earlier versions)
 │   └── ignore/
 │
-└── simTOP/
+├── GA/
+│   ├── .python-version (3.13), pyproject.toml, uv.lock, .venv/
+│   ├── src/                OneMax_exp1_….ipynb, OneMax_exp2_3_….ipynb
+│   ├── data/               empty (One-Max needs no instances)
+│   ├── docs/               presentation, script and speaker notes
+│   ├── results/            figures/
+│   └── ignore/
+│
+├── simTOP/
+│   ├── .python-version, pyproject.toml, uv.lock, .venv/
+│   ├── src/                simtop.py, checks.py, run_experiment.py, analysis.ipynb
+│   ├── data/               the 387 Chao instances and bks_chao.csv
+│   ├── docs/               Juan et al. (2019) paper, specification, article (`.tex` + PDF), presentation
+│   ├── results/            runs.csv, best.csv, summary CSVs, figures/
+│   └── ignore/
+│
+└── verifTOP/               own side experiment, not part of the course
     ├── .python-version, pyproject.toml, uv.lock, .venv/
-    ├── src/                simtop.py, checks.py, run_experiment.py, analysis.ipynb
-    ├── data/               the 387 Chao instances and bks_chao.csv
-    ├── docs/               Juan et al. (2019) paper, specification, article (`.tex` + PDF), presentation
-    ├── results/            runs.csv, best.csv, summary CSVs, figures/
-    └── ignore/
+    ├── CLAUDE.md           project-specific rules for the coding agent
+    ├── src/                python/, rust/ (Verus), lean/ (Lake project), judge/, runners, tool install scripts
+    ├── data/               two Chao instances, bks_chao.csv, tiny.txt (didactic)
+    ├── docs/               guide in Spanish (guia_verificacion_formal.md), scratchpad
+    ├── results/            literal output of every tool: python/, verus/, lean/, spec/, solvers/
+    └── ignore/             also holds the isolated toolchains in ignore/tools/
 ```
 
 Notebooks run with `src/` as their working directory, so they read `../data/` and write
@@ -115,8 +136,8 @@ to `../results/`.
 
 ## Environments
 
-All Python projects pin **Python 3.14** and are managed with **uv**, except `GRASP/` and
-`PFSP/`, which pin 3.13, the version their saved results were produced with. `TOP/` needs
+All Python projects pin **Python 3.14** and are managed with **uv**, except `GRASP/`,
+`PFSP/` and `GA/`, which pin 3.13, the version their saved results were produced with. `TOP/` needs
 only [rustup](https://rustup.rs/) (see its README). They are deliberately
 *independent*: there is no `pyproject.toml` at the repository root and **no uv workspace**,
 so every folder resolves and locks its own dependencies and their `.venv` can never

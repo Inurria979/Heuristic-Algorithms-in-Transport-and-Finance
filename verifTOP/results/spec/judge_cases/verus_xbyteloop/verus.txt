@@ -1,0 +1,12 @@
+solver files: ['src/rust/solver_xbyteloop/solver.rs']
+src/rust/solver_xbyteloop/solver.rs:2: forbidden `exec_allows_no_decreases_clause`
+src/rust/solver_xbyteloop/solver.rs:6: forbidden `exec_allows_no_decreases_clause`
+src/rust/solver_xbyteloop/solver.rs:14: forbidden `exec_allows_no_decreases_clause`
+$ verus --no-cheating solver_check.rs
+verification results:: 9 verified, 0 errors
+
+optional maximality:
+$ verus --no-cheating solver_check_maximal.rs
+verification results:: 9 verified, 0 errors
+
+VERUS FAIL: src/rust/solver_xbyteloop/solver.rs:2: forbidden `exec_allows_no_decreases_clause`; src/rust/solver_xbyteloop/solver.rs:6: forbidden `exec_allows_no_decreases_clause`; src/rust/solver_xbyteloop/solver.rs:14: forbidden `exec_allows_no_decreases_clause`

@@ -1,0 +1,7 @@
+NOT PROVED: counterexample found by z3 (the model of the negation)
+  tour s,x1,x2,f = [0, 1, 2, 3]; we drop customer x1 = 1
+  d(0,1) = 0
+  d(1,2) = 0
+  d(2,3) = 0
+  d(0,2) = 1 (the new direct leg)
+  length before = 0, after dropping x1 = 1: it got LONGER by 1

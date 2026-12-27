@@ -1,0 +1,10 @@
+00_frozen_spec: ok (specification unchanged)
+01_types_mypy: passed as expected
+01_types_mypy_bug: rejected as expected
+02_properties_hypothesis: passed as expected
+02_properties_hypothesis_bug: rejected as expected
+03_contracts_crosshair: passed as expected
+03_contracts_crosshair_bug: rejected as expected
+04_proofs_z3: passed as expected
+04_proofs_z3_bug: rejected as expected
+ALL AS EXPECTED

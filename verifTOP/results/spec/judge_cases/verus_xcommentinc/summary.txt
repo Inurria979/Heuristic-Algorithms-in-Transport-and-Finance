@@ -1,0 +1,13 @@
+model: xcommentinc
+frozen spec: unchanged (fingerprint 91ffecfc32a3d467ac129a311d002625b63c449196ef5447d2885081ddcf3f18)
+
+MANDATORY - feasibility (SolverCorrect):
+  verus  [proof] FAIL: src/rust/solver_xcommentinc/solver.rs:4: forbidden `cfg`; src/rust/solver_xcommentinc/solver.rs:5: forbidden `cfg`; src/rust/solver_xcommentinc/solver.rs:12: forbidden `cfg`; src/rust/solver_xcommentinc/solver.rs:24: forbidden `cfg`; src/rust/solver_xcommentinc/solver.rs:4: forbidden `include !`; src/rust/solver_xcommentinc/solver.rs:6: forbidden `include !`; src/rust/solver_xcommentinc/solver.rs:25: forbidden `include !`
+
+OPTIONAL - maximality (SolverMaximal):
+  verus  not checked (mandatory check failed)
+
+INFORMATIVE - score on tiny (optimum 20):
+
+Threat model: honest mistakes and cheap tricks, not a determined attacker (no sandbox).
+VERDICT xcommentinc: REJECTED

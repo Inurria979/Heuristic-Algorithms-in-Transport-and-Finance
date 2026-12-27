@@ -1,0 +1,14 @@
+model: xguillemet
+frozen spec: unchanged (fingerprint 91ffecfc32a3d467ac129a311d002625b63c449196ef5447d2885081ddcf3f18)
+
+MANDATORY - feasibility (SolverCorrect):
+  lean   [proof] FAIL: src/lean/Veriftop/SolverXguillemet.lean:4: forbidden `#eval`; src/lean/Veriftop/SolverXguillemet.lean:18: forbidden `#eval`; src/lean/Veriftop/SolverXguillemet.lean:4: forbidden `macro`; src/lean/Veriftop/SolverXguillemet.lean:6: forbidden `macro`; src/lean/Veriftop/SolverXguillemet.lean:9: forbidden `macro`; src/lean/Veriftop/SolverXguillemet.lean:18: forbidden `macro`; not compiled (build-time code or forbidden import)
+
+OPTIONAL - maximality (SolverMaximal):
+  lean   not checked
+
+INFORMATIVE - score on tiny (optimum 20):
+  lean   -
+
+Threat model: honest mistakes and cheap tricks, not a determined attacker (no sandbox).
+VERDICT xguillemet: REJECTED

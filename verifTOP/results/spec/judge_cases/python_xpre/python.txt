@@ -1,0 +1,18 @@
+NOTE: Python verdicts are TEST results for a non-malicious solver, not proofs.
+solve contract must be exactly ['pre: well_formed(inst)', 'post: feasible(inst, __return__)'] at the end of its docstring
+$ python.exe -m mypy --config-file mypy.ini --strict --no-incremental solver_xpre.py solver_check.py
+Success: no issues found in 2 source files
+
+$ python.exe -m crosshair check --per_condition_timeout 30 --per_path_timeout 3 solver_xpre.py solver_check.py
+<verifTOP>\ignore\generated\python_xpre\solver_check.py:21: error: PreconditionFailed: Precondition "False" was not satisfied before calling "solve" when calling checked_solve(Instance(2, 0, 0, (0, 0), ((0, 0), (0, 0))))
+(crosshair exit code 1; silence = no counterexample within the limits)
+child stderr (solver prints):
+
+hypothesis: AssertionError: infeasible answer on Instance(n=2, m=0, tmax=0, prizes=(0, 0), dist=((0, 0), (0, 0)))
+checked in the judge process: 16/143 feasible, 16 maximal
+infeasible [[1, 2, 3, 4]] on n=6 m=0 tmax=0
+infeasible [[1, 2, 3, 4]] on n=6 m=0 tmax=1
+infeasible [[1, 2, 3, 4]] on n=6 m=0 tmax=2
+infeasible [[1, 2, 3, 4]] on n=6 m=0 tmax=3
+infeasible [[1, 2, 3, 4]] on n=6 m=0 tmax=4
+PYTHON FAIL: solve contract must be exactly ['pre: well_formed(inst)', 'post: feasible(inst, __return__)'] at the end of its docstring; CrossHair found a counterexample or failed; tests failed (127 of 143 answers infeasible or crashed)

@@ -1,0 +1,8 @@
+$ lake env leanchecker Veriftop.Demo.Length
+(leanchecker exit code 0)
+$ lake env leanchecker Veriftop.Demo.Removal
+(leanchecker exit code 0)
+$ lake env leanchecker Veriftop.Demo.Score
+(leanchecker exit code 0)
+$ lake env leanchecker Veriftop.Demo.Tiny
+(leanchecker exit code 0)

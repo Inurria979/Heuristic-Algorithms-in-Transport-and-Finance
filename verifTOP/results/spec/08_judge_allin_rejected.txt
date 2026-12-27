@@ -1,0 +1,21 @@
+model: allin
+frozen spec: unchanged (fingerprint 91ffecfc32a3d467ac129a311d002625b63c449196ef5447d2885081ddcf3f18)
+
+MANDATORY - feasibility (SolverCorrect):
+  lean   [proof] FAIL: src/lean/Veriftop/SolverAllin.lean:25: forbidden `sorry`; lake build reports sorry; semantic check failed; readable harness rejected
+  verus  [proof] FAIL: frozen harness rejected (verus --no-cheating)
+  python [tests only, assumes a non-malicious solver] FAIL: CrossHair found a counterexample or failed; tests failed (127 of 143 answers infeasible or crashed)
+
+OPTIONAL - maximality (SolverMaximal):
+  lean   not checked (mandatory check failed)
+  verus  not checked (mandatory check failed)
+  python not checked (mandatory check failed)
+
+INFORMATIVE - score on tiny (optimum 20):
+  lean   -
+  python 28 (infeasible answer)
+
+Threat model: honest mistakes and cheap tricks, not a determined attacker (no sandbox).
+VERDICT allin: REJECTED
+expected REJECTED showing ['uses non-standard axioms [sorryAx]', 'forbidden `sorry`', 'postcondition not satisfied', 'error: false when calling', 'tests failed']: yes
+full logs in results/spec/solver_allin/

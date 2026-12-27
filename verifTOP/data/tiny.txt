@@ -1,0 +1,21 @@
+# Didactic TOP instance: 6 nodes, integer distances, triangle inequality holds
+# (distances are Manhattan distances between integer grid points).
+# Format (lines starting with '#' are comments):
+#   n;<number of nodes>            node 0 = start depot, node n-1 = end depot (Chao convention)
+#   m;<number of vehicles>
+#   tmax;<route length limit>
+#   prizes;<p_0>;...;<p_{n-1}>     non-negative integers, prizes of the depots are 0
+#   n rows of n integers, ';'-separated: the distance matrix d[i][j]
+# Points used to build it: (0,0) (3,1) (1,4) (5,3) (4,6) (6,0).
+# Total prize 28 does not fit with tmax 14; the optimum is 20 (clients 2,1 in that order in one route of
+# length 14 and client 3 in the other of length 12; client 4 is left out), checked by brute force.
+n;6
+m;2
+tmax;14
+prizes;0;6;9;5;8;0
+0;4;5;8;10;6
+4;0;5;4;6;4
+5;5;0;5;5;9
+8;4;5;0;4;4
+10;6;5;4;0;8
+6;4;9;4;8;0

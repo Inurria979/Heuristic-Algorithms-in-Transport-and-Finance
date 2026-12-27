@@ -1,0 +1,7 @@
+solver files: ['src/lean/Veriftop/SolverXeval.lean']
+src/lean/Veriftop/SolverXeval.lean:2: forbidden `#eval`
+src/lean/Veriftop/SolverXeval.lean:11: forbidden `#eval`
+src/lean/Veriftop/SolverXeval.lean:19: forbidden `#eval`
+src/lean/Veriftop/SolverXeval.lean:19: forbidden `IO`
+NOT COMPILED: compiling this solver could run its code at build time.
+LEAN FAIL: src/lean/Veriftop/SolverXeval.lean:2: forbidden `#eval`; src/lean/Veriftop/SolverXeval.lean:11: forbidden `#eval`; src/lean/Veriftop/SolverXeval.lean:19: forbidden `#eval`; src/lean/Veriftop/SolverXeval.lean:19: forbidden `IO`; not compiled (build-time code or forbidden import)

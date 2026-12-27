@@ -1,0 +1,11 @@
+$ verus 05_run_tiny.rs --compile
+verification results:: 22 verified, 0 errors
+
+$ 05_run_tiny.exe
+is_feasible = true   optimum 0-2-1-5 and 0-3-5 (score 20)
+is_feasible = true   no routes at all
+is_feasible = false  route too long (18 > 14)
+is_feasible = false  customer 1 visited by both routes
+is_feasible = false  three routes but only 2 vehicles
+
+verdicts as expected: yes

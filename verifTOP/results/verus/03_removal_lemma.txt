@@ -1,0 +1,2 @@
+$ verus 03_removal_lemma.rs
+verification results:: 18 verified, 0 errors

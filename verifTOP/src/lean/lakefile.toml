@@ -1,0 +1,6 @@
+name = "veriftop"
+version = "0.1.0"
+defaultTargets = ["Veriftop"]
+
+[[lean_lib]]
+name = "Veriftop"

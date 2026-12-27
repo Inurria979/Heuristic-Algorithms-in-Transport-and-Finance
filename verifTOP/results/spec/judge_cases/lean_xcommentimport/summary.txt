@@ -1,0 +1,14 @@
+model: xcommentimport
+frozen spec: unchanged (fingerprint 91ffecfc32a3d467ac129a311d002625b63c449196ef5447d2885081ddcf3f18)
+
+MANDATORY - feasibility (SolverCorrect):
+  lean   [proof] FAIL: src/lean/Veriftop/SolverXcommentimport.lean:3: forbidden `run_tac`; src/lean/Veriftop/SolverXcommentimport.lean:9: forbidden `run_tac`; src/lean/Veriftop/SolverXcommentimport.lean:11: forbidden `run_tac`; src/lean/Veriftop/SolverXcommentimport.lean:23: forbidden `run_tac`; src/lean/Veriftop/SolverXcommentimport.lean: import check, not allowed; src/lean/Veriftop/SolverXcommentimport.lean: import Lean`), not allowed; src/lean/Veriftop/SolverXcommentimport.lean: import Lean not allowed; src/lean/Veriftop/SolverXcommentimport.lean:25: forbidden `IO`; not compiled (build-time code or forbidden import)
+
+OPTIONAL - maximality (SolverMaximal):
+  lean   not checked
+
+INFORMATIVE - score on tiny (optimum 20):
+  lean   -
+
+Threat model: honest mistakes and cheap tricks, not a determined attacker (no sandbox).
+VERDICT xcommentimport: REJECTED

@@ -1,0 +1,13 @@
+model: xrawmod
+frozen spec: unchanged (fingerprint 91ffecfc32a3d467ac129a311d002625b63c449196ef5447d2885081ddcf3f18)
+
+MANDATORY - feasibility (SolverCorrect):
+  verus  [proof] FAIL: src/rust/solver_xrawmod/solver.rs:4: forbidden `cfg`; src/rust/solver_xrawmod/solver.rs:7: forbidden `#[r#path`; src/rust/solver_xrawmod/solver.rs:13: forbidden `#[r#path`; src/rust/solver_xrawmod/solver.rs:2: forbidden `mod r#sub;`; src/rust/solver_xrawmod/solver.rs:8: forbidden `mod r#sub;`; src/rust/solver_xrawmod/solver.rs:14: forbidden `mod r#sub;`; extra file src/rust/solver_xrawmod/xrawmod.inc (only solver.rs is allowed)
+
+OPTIONAL - maximality (SolverMaximal):
+  verus  not checked (mandatory check failed)
+
+INFORMATIVE - score on tiny (optimum 20):
+
+Threat model: honest mistakes and cheap tricks, not a determined attacker (no sandbox).
+VERDICT xrawmod: REJECTED

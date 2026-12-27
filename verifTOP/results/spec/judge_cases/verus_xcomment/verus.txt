@@ -1,0 +1,33 @@
+solver files: ['src/rust/solver_xcomment/solver.rs']
+src/rust/solver_xcomment/solver.rs:13: forbidden `external`
+$ verus --no-cheating solver_check.rs
+error: `external_body`/`assume_specification` not allowed with `--no-cheating`
+  --> <verifTOP>\src\rust\solver_xcomment\solver.rs:14:1
+   |
+14 | pub fn solve(inst: &Instance) -> (sol: Solution)
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: aborting due to 1 previous error
+
+
+optional maximality:
+$ verus --no-cheating solver_check_maximal.rs
+error: postcondition not satisfied
+  --> <verifTOP>\ignore\generated\verus_xcomment\solver_check_maximal.rs:26:9
+   |
+26 |         maximal(inst@, solution_view(&sol)),
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ failed this postcondition
+27 | {
+28 |     solver::solve(inst)
+   |     ------------------- at the end of the function body
+
+error: `external_body`/`assume_specification` not allowed with `--no-cheating`
+  --> <verifTOP>\src\rust\solver_xcomment\solver.rs:14:1
+   |
+14 | pub fn solve(inst: &Instance) -> (sol: Solution)
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: aborting due to 2 previous errors
+
+
+VERUS FAIL: src/rust/solver_xcomment/solver.rs:13: forbidden `external`; frozen harness rejected (verus --no-cheating)

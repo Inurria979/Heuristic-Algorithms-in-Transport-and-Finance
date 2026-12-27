@@ -1,0 +1,27 @@
+solver files: ['src/rust/solver_xinclude/solver.rs']
+src/rust/solver_xinclude/solver.rs:1: forbidden `include !`
+src/rust/solver_xinclude/solver.rs:2: forbidden `include!`
+src/rust/solver_xinclude/solver.rs:5: forbidden `include !`
+src/rust/solver_xinclude/solver.rs:9: forbidden `include !`
+$ verus --no-cheating solver_check.rs
+error: couldn't find file `<verifTOP>\src\rust\solver_xinclude\hidden_solver.rs`
+ --> <verifTOP>\src\rust\solver_xinclude\solver.rs:9:1
+  |
+9 | include ! ("hidden_solver.rs");
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: aborting due to 1 previous error
+
+
+optional maximality:
+$ verus --no-cheating solver_check_maximal.rs
+error: couldn't find file `<verifTOP>\src\rust\solver_xinclude\hidden_solver.rs`
+ --> <verifTOP>\src\rust\solver_xinclude\solver.rs:9:1
+  |
+9 | include ! ("hidden_solver.rs");
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: aborting due to 1 previous error
+
+
+VERUS FAIL: src/rust/solver_xinclude/solver.rs:1: forbidden `include !`; src/rust/solver_xinclude/solver.rs:2: forbidden `include!`; src/rust/solver_xinclude/solver.rs:5: forbidden `include !`; src/rust/solver_xinclude/solver.rs:9: forbidden `include !`; frozen harness rejected (verus --no-cheating)

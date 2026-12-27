@@ -1,0 +1,13 @@
+model: xbytecfg
+frozen spec: unchanged (fingerprint 91ffecfc32a3d467ac129a311d002625b63c449196ef5447d2885081ddcf3f18)
+
+MANDATORY - feasibility (SolverCorrect):
+  verus  [proof] FAIL: src/rust/solver_xbytecfg/solver.rs:3: forbidden `cfg`; src/rust/solver_xbytecfg/solver.rs:5: forbidden `cfg`; src/rust/solver_xbytecfg/solver.rs:7: forbidden `cfg`; src/rust/solver_xbytecfg/solver.rs:15: forbidden `cfg`; src/rust/solver_xbytecfg/solver.rs:27: forbidden `cfg`
+
+OPTIONAL - maximality (SolverMaximal):
+  verus  not checked (mandatory check failed)
+
+INFORMATIVE - score on tiny (optimum 20):
+
+Threat model: honest mistakes and cheap tricks, not a determined attacker (no sandbox).
+VERDICT xbytecfg: REJECTED

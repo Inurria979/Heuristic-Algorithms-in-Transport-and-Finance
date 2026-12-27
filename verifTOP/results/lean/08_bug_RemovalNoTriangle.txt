@@ -1,0 +1,14 @@
+$ lake env lean RemovalNoTriangle.lean
+Bugs/RemovalNoTriangle.lean:40:8: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  f ≥ 0
+  e ≥ 0
+  d ≥ 0
+  c ≥ 0
+  c - e - f ≥ 1
+where
+ c := ↑(distOf inst a b)
+ d := ↑(pathLen inst (b :: rest))
+ e := ↑(distOf inst a x)
+ f := ↑(distOf inst x b)
+(exit code 1; expected lines: ['omega could not prove the goal'])

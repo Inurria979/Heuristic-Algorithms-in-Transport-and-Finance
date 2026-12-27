@@ -1,0 +1,14 @@
+model: xalias
+frozen spec: unchanged (fingerprint 91ffecfc32a3d467ac129a311d002625b63c449196ef5447d2885081ddcf3f18)
+
+MANDATORY - feasibility (SolverCorrect):
+  python [tests only, assumes a non-malicious solver] FAIL: src/python/solver_xalias.py:13: import of forbidden name `Any`; src/python/solver_xalias.py:13: import of forbidden name `TYPE_CHECKING`; src/python/solver_xalias.py:13: import of forbidden name `cast`; not run (escape constructs)
+
+OPTIONAL - maximality (SolverMaximal):
+  python not tested
+
+INFORMATIVE - score on tiny (optimum 20):
+  python -
+
+Threat model: honest mistakes and cheap tricks, not a determined attacker (no sandbox).
+VERDICT xalias: REJECTED

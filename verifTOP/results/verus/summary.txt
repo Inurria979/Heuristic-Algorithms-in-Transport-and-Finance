@@ -1,0 +1,13 @@
+ok   00_frozen_spec (0.3 s)
+ok   00_no_escape_hatch (0.0 s)
+ok   00_trivial (1.9 s, 2 verified)
+ok   01_route_length (3.1 s, 17 verified)
+ok   02_feasibility (3.3 s, 22 verified)
+ok   03_removal_lemma (3.3 s, 18 verified)
+ok   04_score_bound (3.1 s, 18 verified)
+ok   01_route_length_bug (2.9 s, 16 verified)
+ok   02_feasibility_bug (3.2 s, 21 verified)
+ok   03_removal_lemma_bug (2.2 s, 6 verified)
+ok   04_score_bound_bug (3.0 s, 17 verified)
+ok   05_run_tiny (5.6 s, 22 verified)
+ALL CHECKS AS EXPECTED

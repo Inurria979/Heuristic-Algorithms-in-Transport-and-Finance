@@ -1,0 +1,18 @@
+NOTE: Python verdicts are TEST results for a non-malicious solver, not proofs.
+src/python/solver_xignore.py:17: forbidden comment `# crosshair: off`
+src/python/solver_xignore.py:18: forbidden comment `# type: ignore`
+$ python.exe -m mypy --config-file mypy.ini --strict --no-incremental solver_xignore.py solver_check.py
+Success: no issues found in 2 source files
+
+$ python.exe -m crosshair check --per_condition_timeout 30 --per_path_timeout 3 solver_xignore.py solver_check.py
+(crosshair exit code 0; silence = no counterexample within the limits)
+child stderr (solver prints):
+
+hypothesis: AssertionError: infeasible answer on Instance(n=2, m=0, tmax=0, prizes=(0, 0), dist=((0, 0), (0, 0)))
+checked in the judge process: 0/240 feasible, 0 maximal
+error on n=6 m=0 tmax=0: TypeError: solve must return tuple[tuple[int, ...], ...], got list
+error on n=6 m=0 tmax=1: TypeError: solve must return tuple[tuple[int, ...], ...], got list
+error on n=6 m=0 tmax=2: TypeError: solve must return tuple[tuple[int, ...], ...], got list
+error on n=6 m=0 tmax=3: TypeError: solve must return tuple[tuple[int, ...], ...], got list
+error on n=6 m=0 tmax=4: TypeError: solve must return tuple[tuple[int, ...], ...], got list
+PYTHON FAIL: src/python/solver_xignore.py:17: forbidden comment `# crosshair: off`; src/python/solver_xignore.py:18: forbidden comment `# type: ignore`; tests failed (240 of 240 answers infeasible or crashed)

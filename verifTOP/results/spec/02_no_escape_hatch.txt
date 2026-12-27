@@ -1,0 +1,2 @@
+scanned: src/lean/Veriftop/Spec.lean, src/lean/Veriftop/SpecSanity.lean, src/lean/SolverCheck.lean, src/lean/Veriftop/SolverEmpty.lean, src/lean/JudgeLean.lean, src/rust/spec.rs, src/rust/spec_sanity.rs, src/rust/solver_check.rs, src/rust/solver_check_maximal.rs, src/rust/solver_empty/solver.rs
+no escape hatch

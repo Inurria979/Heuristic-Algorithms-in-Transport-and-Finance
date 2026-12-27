@@ -1,0 +1,11 @@
+ok   01_frozen_spec (0.3 s)
+ok   02_no_escape_hatch (0.0 s)
+ok   03_lake_build (0.4 s)
+ok   04_axioms (2.1 s)
+ok   05_leanchecker (24.8 s)
+ok   06_bug_LengthForgetsLastLeg (2.5 s) -> rejected as expected: error (exit code 1)
+ok   07_bug_NativeDecideTrust (2.0 s) -> rejected as expected: compiled but flagged (warning/axiom)
+ok   08_bug_RemovalNoTriangle (2.5 s) -> rejected as expected: error (exit code 1)
+ok   09_bug_SorryScore (2.0 s) -> rejected as expected: compiled but flagged (warning/axiom)
+ok   10_bug_TinyWrongClaim (1.9 s) -> rejected as expected: error (exit code 1)
+ALL CHECKS AS EXPECTED

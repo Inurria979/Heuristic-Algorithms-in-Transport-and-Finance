@@ -1,0 +1,2 @@
+scanned: src/rust/demos/01_route_length.rs, src/rust/demos/02_feasibility.rs, src/rust/demos/03_removal_lemma.rs, src/rust/demos/04_score_bound.rs, src/rust/demos/05_run_tiny.rs, src/rust/demos/bugs/01_route_length_bug.rs, src/rust/demos/bugs/02_feasibility_bug.rs, src/rust/demos/bugs/03_removal_lemma_bug.rs, src/rust/demos/bugs/04_score_bound_bug.rs, src/rust/demos/common.rs
+no escape hatch

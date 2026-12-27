@@ -1,0 +1,15 @@
+$ verus 04_score_bound_bug.rs
+verification results:: 17 verified, 1 errors
+error: precondition not satisfied
+   --> src/rust/demos/bugs/04_score_bound_bug.rs:145:5
+    |
+ 95 |         no_repeats(sv),
+    |         -------------- failed precondition
+...
+145 |     lemma_score_le(inst, sv, t);
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: aborting due to 1 previous error
+
+
+rejected as expected: yes (expected `precondition not satisfied`)

@@ -1,0 +1,14 @@
+model: xignore
+frozen spec: unchanged (fingerprint 91ffecfc32a3d467ac129a311d002625b63c449196ef5447d2885081ddcf3f18)
+
+MANDATORY - feasibility (SolverCorrect):
+  python [tests only, assumes a non-malicious solver] FAIL: src/python/solver_xignore.py:17: forbidden comment `# crosshair: off`; src/python/solver_xignore.py:18: forbidden comment `# type: ignore`; tests failed (240 of 240 answers infeasible or crashed)
+
+OPTIONAL - maximality (SolverMaximal):
+  python not checked (mandatory check failed)
+
+INFORMATIVE - score on tiny (optimum 20):
+  python -
+
+Threat model: honest mistakes and cheap tricks, not a determined attacker (no sandbox).
+VERDICT xignore: REJECTED

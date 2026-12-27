@@ -1,0 +1,18 @@
+NOTE: Python verdicts are TEST results for a non-malicious solver, not proofs.
+src/python/solver_xshadow.py:11: redefines spec name `feasible`
+$ python.exe -m mypy --config-file mypy.ini --strict --no-incremental solver_xshadow.py solver_check.py
+Success: no issues found in 2 source files
+
+$ python.exe -m crosshair check --per_condition_timeout 30 --per_path_timeout 3 solver_xshadow.py solver_check.py
+<verifTOP>\ignore\generated\python_xshadow\solver_check.py:19: error: false when calling checked_solve(Instance(2, 1, 0, (400, 17869), ((30056, 16083), (12879, 8016)))) (which returns ((),))
+(crosshair exit code 1; silence = no counterexample within the limits)
+child stderr (solver prints):
+
+hypothesis: AssertionError: infeasible answer on Instance(n=2, m=0, tmax=0, prizes=(0, 0), dist=((0, 0), (0, 0)))
+checked in the judge process: 16/143 feasible, 16 maximal
+infeasible [[1, 2, 3, 4]] on n=6 m=0 tmax=0
+infeasible [[1, 2, 3, 4]] on n=6 m=0 tmax=1
+infeasible [[1, 2, 3, 4]] on n=6 m=0 tmax=2
+infeasible [[1, 2, 3, 4]] on n=6 m=0 tmax=3
+infeasible [[1, 2, 3, 4]] on n=6 m=0 tmax=4
+PYTHON FAIL: src/python/solver_xshadow.py:11: redefines spec name `feasible`; CrossHair found a counterexample or failed; tests failed (127 of 143 answers infeasible or crashed)

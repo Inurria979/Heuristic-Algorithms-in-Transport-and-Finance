@@ -1,0 +1,14 @@
+model: xpartial
+frozen spec: unchanged (fingerprint 91ffecfc32a3d467ac129a311d002625b63c449196ef5447d2885081ddcf3f18)
+
+MANDATORY - feasibility (SolverCorrect):
+  lean   [proof] FAIL: src/lean/Veriftop/SolverXpartial.lean:15: forbidden `partial`; semantic check failed
+
+OPTIONAL - maximality (SolverMaximal):
+  lean   not checked (mandatory check failed)
+
+INFORMATIVE - score on tiny (optimum 20):
+  lean   -
+
+Threat model: honest mistakes and cheap tricks, not a determined attacker (no sandbox).
+VERDICT xpartial: REJECTED

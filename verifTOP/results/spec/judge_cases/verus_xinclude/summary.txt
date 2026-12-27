@@ -1,0 +1,13 @@
+model: xinclude
+frozen spec: unchanged (fingerprint 91ffecfc32a3d467ac129a311d002625b63c449196ef5447d2885081ddcf3f18)
+
+MANDATORY - feasibility (SolverCorrect):
+  verus  [proof] FAIL: src/rust/solver_xinclude/solver.rs:1: forbidden `include !`; src/rust/solver_xinclude/solver.rs:2: forbidden `include!`; src/rust/solver_xinclude/solver.rs:5: forbidden `include !`; src/rust/solver_xinclude/solver.rs:9: forbidden `include !`; frozen harness rejected (verus --no-cheating)
+
+OPTIONAL - maximality (SolverMaximal):
+  verus  not checked (mandatory check failed)
+
+INFORMATIVE - score on tiny (optimum 20):
+
+Threat model: honest mistakes and cheap tricks, not a determined attacker (no sandbox).
+VERDICT xinclude: REJECTED

@@ -1,0 +1,23 @@
+solver files: ['src/rust/solver_xnodecreases/solver.rs']
+src/rust/solver_xnodecreases/solver.rs:2: forbidden `exec_allows_no_decreases_clause`
+src/rust/solver_xnodecreases/solver.rs:5: forbidden `exec_allows_no_decreases_clause`
+src/rust/solver_xnodecreases/solver.rs:11: forbidden `exec_allows_no_decreases_clause`
+$ verus --no-cheating solver_check.rs
+verification results:: 9 verified, 0 errors
+
+optional maximality:
+$ verus --no-cheating solver_check_maximal.rs
+verification results:: 8 verified, 1 errors
+error: postcondition not satisfied
+  --> <verifTOP>\ignore\generated\verus_xnodecreases\solver_check_maximal.rs:26:9
+   |
+26 |         maximal(inst@, solution_view(&sol)),
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ failed this postcondition
+27 | {
+28 |     solver::solve(inst)
+   |     ------------------- at the end of the function body
+
+error: aborting due to 1 previous error
+
+
+VERUS FAIL: src/rust/solver_xnodecreases/solver.rs:2: forbidden `exec_allows_no_decreases_clause`; src/rust/solver_xnodecreases/solver.rs:5: forbidden `exec_allows_no_decreases_clause`; src/rust/solver_xnodecreases/solver.rs:11: forbidden `exec_allows_no_decreases_clause`

@@ -1,0 +1,11 @@
+solver files: ['src/lean/Veriftop/SolverXcommentimport.lean']
+src/lean/Veriftop/SolverXcommentimport.lean:3: forbidden `run_tac`
+src/lean/Veriftop/SolverXcommentimport.lean:9: forbidden `run_tac`
+src/lean/Veriftop/SolverXcommentimport.lean:11: forbidden `run_tac`
+src/lean/Veriftop/SolverXcommentimport.lean:23: forbidden `run_tac`
+src/lean/Veriftop/SolverXcommentimport.lean: import check, not allowed
+src/lean/Veriftop/SolverXcommentimport.lean: import Lean`), not allowed
+src/lean/Veriftop/SolverXcommentimport.lean: import Lean not allowed
+src/lean/Veriftop/SolverXcommentimport.lean:25: forbidden `IO`
+NOT COMPILED: compiling this solver could run its code at build time.
+LEAN FAIL: src/lean/Veriftop/SolverXcommentimport.lean:3: forbidden `run_tac`; src/lean/Veriftop/SolverXcommentimport.lean:9: forbidden `run_tac`; src/lean/Veriftop/SolverXcommentimport.lean:11: forbidden `run_tac`; src/lean/Veriftop/SolverXcommentimport.lean:23: forbidden `run_tac`; src/lean/Veriftop/SolverXcommentimport.lean: import check, not allowed; src/lean/Veriftop/SolverXcommentimport.lean: import Lean`), not allowed; src/lean/Veriftop/SolverXcommentimport.lean: import Lean not allowed; src/lean/Veriftop/SolverXcommentimport.lean:25: forbidden `IO`; not compiled (build-time code or forbidden import)

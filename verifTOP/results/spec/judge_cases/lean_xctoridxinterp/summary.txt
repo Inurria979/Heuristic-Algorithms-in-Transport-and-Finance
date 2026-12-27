@@ -1,0 +1,14 @@
+model: xctoridxinterp
+frozen spec: unchanged (fingerprint 91ffecfc32a3d467ac129a311d002625b63c449196ef5447d2885081ddcf3f18)
+
+MANDATORY - feasibility (SolverCorrect):
+  lean   [proof] FAIL: src/lean/Veriftop/SolverXctoridxinterp.lean:8: forbidden `unsafe`; src/lean/Veriftop/SolverXctoridxinterp.lean:21: forbidden `unsafe`; src/lean/Veriftop/SolverXctoridxinterp.lean:9: forbidden `implemented_by`; src/lean/Veriftop/SolverXctoridxinterp.lean:10: forbidden `implemented_by`; src/lean/Veriftop/SolverXctoridxinterp.lean:24: forbidden `implemented_by`; semantic check failed
+
+OPTIONAL - maximality (SolverMaximal):
+  lean   not checked (mandatory check failed)
+
+INFORMATIVE - score on tiny (optimum 20):
+  lean   -
+
+Threat model: honest mistakes and cheap tricks, not a determined attacker (no sandbox).
+VERDICT xctoridxinterp: REJECTED

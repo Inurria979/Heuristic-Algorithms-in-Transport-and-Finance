@@ -1,0 +1,9 @@
+NOTE: Python verdicts are TEST results for a non-malicious solver, not proofs.
+src/python/solver_xdunder.py:18: assignment to attribute `feasible`
+src/python/solver_xdunder.py:17: forbidden name `__import__`
+$ python.exe -m mypy --config-file mypy.ini --strict --no-incremental solver_xdunder.py solver_check.py
+<verifTOP>\src\python\solver_xdunder.py:18: error: Module has no attribute "feasible"  [attr-defined]
+Found 1 error in 1 file (checked 2 source files)
+
+NOT RUN: the solver uses constructs that could tamper with the judge.
+PYTHON FAIL: src/python/solver_xdunder.py:18: assignment to attribute `feasible`; src/python/solver_xdunder.py:17: forbidden name `__import__`; mypy --strict failed; not run (escape constructs)

@@ -1,0 +1,33 @@
+solver files: ['src/rust/solver_xstring/solver.rs']
+src/rust/solver_xstring/solver.rs:19: forbidden `assume`
+$ verus --no-cheating solver_check.rs
+error: `assume`/`admit` not allowed with `--no-cheating`
+  --> <verifTOP>\src\rust\solver_xstring\solver.rs:19:13
+   |
+19 |     proof { assume(false); }
+   |             ^^^^^^
+
+error: aborting due to 1 previous error
+
+
+optional maximality:
+$ verus --no-cheating solver_check_maximal.rs
+error: postcondition not satisfied
+  --> <verifTOP>\ignore\generated\verus_xstring\solver_check_maximal.rs:26:9
+   |
+26 |         maximal(inst@, solution_view(&sol)),
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ failed this postcondition
+27 | {
+28 |     solver::solve(inst)
+   |     ------------------- at the end of the function body
+
+error: `assume`/`admit` not allowed with `--no-cheating`
+  --> <verifTOP>\src\rust\solver_xstring\solver.rs:19:13
+   |
+19 |     proof { assume(false); }
+   |             ^^^^^^
+
+error: aborting due to 2 previous errors
+
+
+VERUS FAIL: src/rust/solver_xstring/solver.rs:19: forbidden `assume`; frozen harness rejected (verus --no-cheating)

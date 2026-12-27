@@ -1,0 +1,7 @@
+P3 removal lemma, k=4, positions 1..4: PROVED
+P5 2-opt delta, k=6, all 15 segments: PROVED
+P5 2-opt delta, k=8, all 28 segments: PROVED
+P6 z3 finds a solution of score >= 20: ((2, 1), (3,)), spec says feasible and score 20: True
+P6 score >= 21 is impossible (negation of 'a better solution exists' is unsat): True
+P6 independent check, brute force through the spec: best score 20
+ALL PROVED

@@ -22,14 +22,17 @@ studied here encodes the state with a Transformer and trains the routing policy 
 reinforcement learning.
 
 > **State: finished.** This project contains **no code**: the activity consisted only of a
-> presentation in class on the reference papers below.
+> presentation in class on the reference paper below.
 
 ## Files
 
 | Path | Contents |
 |---|---|
-| `Guerrero 2025 - Using Transformers and RL for the TOP Under Dynamic Conditions.pdf` | Reference paper |
-| `Transformers + RL for the Dynamic Team Orienteering Problem.pdf` | Slides of the class presentation |
+| `docs/Guerrero 2025 - Using Transformers and RL for the TOP Under Dynamic Conditions.pdf` | Reference paper |
+| `docs/TOP_presentation_v2.pptx` + PDF | Slides of the class presentation, final version |
+| `docs/Transformers + RL for the Dynamic Team Orienteering Problem.pdf` | Earlier version of the slides |
+| `src/`, `data/`, `results/` | Empty: kept so that every project has the same structure |
+| `ignore/` (git-ignored) | Scratch files |
 
-`pyproject.toml`, `uv.lock` and `.python-version` are left over from the initial setup of the
-repository; they are not needed, since there is nothing to run.
+`pyproject.toml`, `uv.lock` and `.python-version` are also there only for the common structure:
+there is nothing to run.

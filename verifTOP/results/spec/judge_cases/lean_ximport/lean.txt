@@ -1,0 +1,7 @@
+solver files: ['src/lean/Veriftop/SolverXimport.lean']
+src/lean/Veriftop/SolverXimport.lean: import Lean`, not allowed
+src/lean/Veriftop/SolverXimport.lean: import form not allowed
+src/lean/Veriftop/SolverXimport.lean: import check not allowed
+src/lean/Veriftop/SolverXimport.lean: import Lean not allowed
+NOT COMPILED: compiling this solver could run its code at build time.
+LEAN FAIL: src/lean/Veriftop/SolverXimport.lean: import Lean`, not allowed; src/lean/Veriftop/SolverXimport.lean: import form not allowed; src/lean/Veriftop/SolverXimport.lean: import check not allowed; src/lean/Veriftop/SolverXimport.lean: import Lean not allowed; not compiled (build-time code or forbidden import)

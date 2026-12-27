@@ -1,0 +1,6 @@
+src/python/bugs/01_types_mypy_bug.py:27: error: Argument 3 to "dist_of" has incompatible type "int"; expected "Node"  [arg-type]
+src/python/bugs/01_types_mypy_bug.py:33: error: Incompatible return value type (got "int", expected "Dist")  [return-value]
+src/python/bugs/01_types_mypy_bug.py:39: error: Incompatible return value type (got "None", expected "tuple[Node, ...]")  [return-value]
+src/python/bugs/01_types_mypy_bug.py:46: error: Argument 3 to "dist_of" has incompatible type "Node | None"; expected "Node"  [arg-type]
+src/python/bugs/01_types_mypy_bug.py:51: error: Property "m" defined in "Instance" is read-only  [misc]
+Found 5 errors in 1 file (checked 1 source file)

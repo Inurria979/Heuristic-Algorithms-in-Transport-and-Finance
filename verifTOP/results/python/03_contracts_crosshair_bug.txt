@@ -1,0 +1,1 @@
+<verifTOP>/src/python/bugs/03_contracts_crosshair_bug.py:35: error: false when calling check_route_length(Instance(2, 0, 0, (17869, 30056), ((16083, 12880), (8016, 7644))), ()) (which returns 0)

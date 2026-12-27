@@ -1,0 +1,12 @@
+$ verus 02_feasibility_bug.rs
+verification results:: 21 verified, 1 errors
+error: invariant not satisfied before loop
+  --> src/rust/demos/bugs/02_feasibility_bug.rs:65:17
+   |
+65 |                 scan_inv(sv, visited@, i as int, a as int),
+   |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: aborting due to 1 previous error
+
+
+rejected as expected: yes (expected `invariant not satisfied before loop`)

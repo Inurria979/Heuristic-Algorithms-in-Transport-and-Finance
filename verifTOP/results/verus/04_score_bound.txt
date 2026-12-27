@@ -1,0 +1,2 @@
+$ verus 04_score_bound.rs
+verification results:: 18 verified, 0 errors

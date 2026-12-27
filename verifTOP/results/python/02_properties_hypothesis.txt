@@ -1,0 +1,47 @@
+....                                                                     [100%]
+============================ Hypothesis Statistics ============================
+src/python/02_properties_hypothesis.py::test_p1_is_feasible_matches_spec:
+
+  - during generate phase (<t> seconds):
+    - Typical runtimes: <t>
+    - 400 passing, 0 failing, and 6 invalid test cases
+    - Events:
+      * 52.96%, spec says feasible=True
+      * 45.57%, spec says feasible=False
+
+  - Stopped because settings.max_examples=400
+
+
+src/python/02_properties_hypothesis.py::test_p2_iterative_length_equals_recursive:
+
+  - during generate phase (<t> seconds):
+    - Typical runtimes: <t>
+    - 400 passing, 0 failing, and 11 invalid test cases
+
+  - Stopped because settings.max_examples=400
+
+
+src/python/02_properties_hypothesis.py::test_p3_removal_keeps_feasibility:
+
+  - during generate phase (<t> seconds):
+    - Typical runtimes: <t>
+    - 400 passing, 0 failing, and 425 invalid test cases
+    - Events:
+      * 48.48%, removed one customer from a feasible solution
+      * 45.33%, gave up because: failed to satisfy assume() in test_p3_removal_keeps_feasibility (line 57)
+
+  - Stopped because settings.max_examples=400
+
+
+src/python/02_properties_hypothesis.py::test_p4_score_bounds:
+
+  - during generate phase (<t> seconds):
+    - Typical runtimes: <t>
+    - 400 passing, 0 failing, and 466 invalid test cases
+    - Events:
+      * 49.42%, gave up because: failed to satisfy assume() in test_p4_score_bounds (line 70)
+
+  - Stopped because settings.max_examples=400
+
+
+4 passed in <t>s

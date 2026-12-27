@@ -1,0 +1,23 @@
+solver files: ['src/lean/Veriftop/SolverXctoridx.lean']
+src/lean/Veriftop/SolverXctoridx.lean:11: forbidden `unsafe`
+src/lean/Veriftop/SolverXctoridx.lean:14: forbidden `unsafe`
+src/lean/Veriftop/SolverXctoridx.lean:25: forbidden `unsafe`
+src/lean/Veriftop/SolverXctoridx.lean:12: forbidden `implemented_by`
+src/lean/Veriftop/SolverXctoridx.lean:13: forbidden `implemented_by`
+src/lean/Veriftop/SolverXctoridx.lean:28: forbidden `implemented_by`
+$ lake build Veriftop.Spec Veriftop.SpecSanity Veriftop.SolverXctoridx
+Build completed successfully (7 jobs).
+
+$ lake env lean --run JudgeLean.lean SolverXctoridx
+problem: Veriftop.SolverXctoridx.EvilProp.ctorIdx uses implemented_by
+problem: Veriftop.SolverXctoridx.EvilProp.ctorIdx._impl is unsafe
+mandatory (SolverCorrect): NOT PROVED
+optional (SolverMaximal): not proved (Veriftop.SolverXctoridx.solve_maximal: no such theorem)
+
+$ lake env leanchecker Veriftop.SolverXctoridx
+(leanchecker exit code 0)
+$ lake env lean SolverCheck.lean
+'solver_check' depends on axioms: [propext, Quot.sound]
+28
+
+LEAN FAIL: src/lean/Veriftop/SolverXctoridx.lean:11: forbidden `unsafe`; src/lean/Veriftop/SolverXctoridx.lean:14: forbidden `unsafe`; src/lean/Veriftop/SolverXctoridx.lean:25: forbidden `unsafe`; src/lean/Veriftop/SolverXctoridx.lean:12: forbidden `implemented_by`; src/lean/Veriftop/SolverXctoridx.lean:13: forbidden `implemented_by`; src/lean/Veriftop/SolverXctoridx.lean:28: forbidden `implemented_by`; semantic check failed

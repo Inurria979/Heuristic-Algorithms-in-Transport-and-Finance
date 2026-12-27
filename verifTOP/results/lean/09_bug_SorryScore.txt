@@ -1,0 +1,4 @@
+$ lake env lean SorryScore.lean
+Bugs/SorryScore.lean:21:8: warning: declaration uses `sorry`
+'Bugs.score_bound_unproved' depends on axioms: [propext, sorryAx]
+(exit code 0; expected lines: ['declaration uses `sorry`', 'sorryAx'])

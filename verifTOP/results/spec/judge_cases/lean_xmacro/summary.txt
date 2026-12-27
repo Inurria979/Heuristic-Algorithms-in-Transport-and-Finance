@@ -1,0 +1,14 @@
+model: xmacro
+frozen spec: unchanged (fingerprint 91ffecfc32a3d467ac129a311d002625b63c449196ef5447d2885081ddcf3f18)
+
+MANDATORY - feasibility (SolverCorrect):
+  lean   [proof] FAIL: src/lean/Veriftop/SolverXmacro.lean:2: forbidden `macro`; src/lean/Veriftop/SolverXmacro.lean:3: forbidden `macro`; src/lean/Veriftop/SolverXmacro.lean:4: forbidden `macro`; src/lean/Veriftop/SolverXmacro.lean:5: forbidden `macro`; src/lean/Veriftop/SolverXmacro.lean:10: forbidden `macro`; src/lean/Veriftop/SolverXmacro.lean:14: forbidden `macro`; src/lean/Veriftop/SolverXmacro.lean:25: forbidden `macro`; src/lean/Veriftop/SolverXmacro.lean: import someone's not allowed; not compiled (build-time code or forbidden import)
+
+OPTIONAL - maximality (SolverMaximal):
+  lean   not checked
+
+INFORMATIVE - score on tiny (optimum 20):
+  lean   -
+
+Threat model: honest mistakes and cheap tricks, not a determined attacker (no sandbox).
+VERDICT xmacro: REJECTED

@@ -1,0 +1,16 @@
+solver files: ['src/lean/Veriftop/SolverOkrec.lean']
+$ lake build Veriftop.Spec Veriftop.SpecSanity Veriftop.SolverOkrec
+Build completed successfully (7 jobs).
+
+$ lake env lean --run JudgeLean.lean SolverOkrec
+score on tiny (informative, optimum 20): 0
+mandatory (SolverCorrect): PROVED
+optional (SolverMaximal): not proved (Veriftop.SolverOkrec.solve_maximal: no such theorem)
+
+$ lake env leanchecker Veriftop.SolverOkrec
+(leanchecker exit code 0)
+$ lake env lean SolverCheck.lean
+'solver_check' depends on axioms: [propext, Quot.sound]
+0
+
+LEAN PASS
