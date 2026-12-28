@@ -1,0 +1,16 @@
+case,rep,time
+"numba, first ever run",1,7.0683817199997065
+"numba, cached on disk",1,0.6340700800001287
+julia,1,1.9976220100006685
+"numba, first ever run",2,7.052412068000194
+"numba, cached on disk",2,0.622225680000156
+julia,2,1.997420857999714
+"numba, first ever run",3,7.025804685999901
+"numba, cached on disk",3,0.6300433569995221
+julia,3,2.0647776610003348
+"numba, first ever run",4,6.994199816999753
+"numba, cached on disk",4,0.6290837050000846
+julia,4,1.9886416519993872
+"numba, first ever run",5,6.969918229000541
+"numba, cached on disk",5,0.6193248439994932
+julia,5,1.9881118610001067

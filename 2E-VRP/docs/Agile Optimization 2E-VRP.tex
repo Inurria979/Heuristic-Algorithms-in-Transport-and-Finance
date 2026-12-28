@@ -1,0 +1,278 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}
+\usepackage[left=2cm,right=2cm,top=1.6cm,bottom=1.6cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{array}
+\usepackage{microtype}
+\usepackage[font=small,labelfont=bf,skip=4pt]{caption}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+\titlespacing*{\section}{0pt}{6pt plus 2pt minus 1pt}{3pt}
+\titlespacing*{\subsection}{0pt}{5pt plus 1pt minus 1pt}{2pt}
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{0.6em}{}
+\setlist[itemize]{topsep=2pt,itemsep=1pt,parsep=0pt,leftmargin=1.2em}
+\setlist[enumerate]{topsep=2pt,itemsep=1pt,parsep=0pt,leftmargin=1.4em}
+\setlength{\abovedisplayskip}{4pt}
+\setlength{\belowdisplayskip}{4pt}
+\setlength{\textfloatsep}{8pt}
+\renewcommand{\arraystretch}{1.05}
+\linespread{0.97}\selectfont
+
+\title{\vspace{-1.2cm}\bfseries Agile Optimization of a Two-Echelon Vehicle Routing Problem\\
+with Pickup and Delivery: a Reproduction in Numba and Julia}
+\author{Heuristic Algorithms in Transport and Finance --- Master's course assignment \\
+    Javier Salvatierra \\
+    Jesús Inurria
+}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+\vspace{-0.8cm}
+
+\begin{abstract}
+\noindent\small
+Agile optimization runs a fast biased-randomised heuristic many times in parallel to obtain good solutions
+in milliseconds. We reproduce the algorithm of Martins et al.\ (2021) for a two-echelon vehicle routing
+problem with pickup and delivery, and write it twice, in Python with Numba and in Julia, so that both
+programs build the same solutions from the same seeds. On the only original instance we could recover, the
+code returns the published costs. On 79 synthetic instances of the same sizes the ranking of the methods is the
+published one, with smaller gains on the large instances: 64 runs improve on the reference heuristic by 12--20\,\%, against 19--25\,\%
+in the paper. Julia needs about 1.4 times less time than Numba, but with equal time its solutions are only
+0.1--0.3 gap points better, and its garbage collector causes occasional delays of up to 81\,ms.
+\end{abstract}
+
+\section{Introduction}
+
+After a disaster, drones can carry medicines to places that trucks cannot reach. They leave a depot with
+raw material, deliver it to pharmaceutical laboratories, collect finished drugs there and take them to
+first-aid locations. Routes have to be decided in seconds or less, too fast for most metaheuristics. Martins, Hirsch and
+Juan~\cite{martins2021} answer with \emph{agile optimization}: a constructive heuristic that takes
+milliseconds is randomised without losing its logic, many copies run in parallel with different seeds, and
+the best solution is kept. The waiting time is that of one run.
+
+We reproduce their experiments and ask two questions. Do the published gains hold when the algorithm is
+rewritten from its description? And does the programming language matter, in time or in cost? The original
+code was written in Java; we compare Python compiled with Numba and Julia, two common choices for this kind of loop. Below we
+state the problem, describe the algorithm and the experiments, and report the results.
+
+\section{The problem}
+\label{sec:model}
+
+A depot $0$, a set $R$ of stores (the laboratories) and a set $C$ of customers (the first-aid locations) are
+points of the plane, and $d_{ij}$ is the travel time between two of them. Store $i$ needs $q_i$ units
+from the depot and holds $I_{ip}$ units of product $p$; customer $j$ orders one unit of product $p_j$. A solution
+is a set of routes $\mathcal{S}$ that visits every store and customer exactly once, and a supplier
+$\sigma(j)\in R$ for every customer. With $c(r)$ the travel time of route $r$, depot included, the problem is
+\begin{equation}
+\min_{\mathcal{S},\,\sigma}\ \sum_{r\in\mathcal{S}} c(r)
+\quad\text{s.t.}\quad
+c(r)+s\,|r|\le L,\quad
+\sum_{i\in r\cap R} q_i\le Q\quad \forall r;\qquad
+\bigl|\{j:\sigma(j)=i,\ p_j=p\}\bigr|\le I_{ip}\quad \forall i,p,
+\label{eq:model}
+\end{equation}
+with the condition that $\sigma(j)$ is in the same route as $j$ and is visited before it. Here $L=480$\,min
+is the maximum tour length, $s=5$\,min the time of a stop and $Q=100$ the vehicle capacity; customer orders are too small to
+count as load. This is the problem of Abdulkader et al.~\cite{abdulkader2018}. It contains the capacitated
+VRP, hence it is NP-hard, and the choice of supplier links the two echelons.
+
+\section{The LH and BRLH algorithms}
+\label{sec:method}
+
+\textbf{LH}~\cite{martins2021} is a deterministic heuristic based on the savings
+of Clarke and Wright~\cite{clarke1964}, $s_{ij}=d_{0i}+d_{0j}-d_{ij}$, the time gained by visiting $j$ right after $i$
+instead of returning to the depot. It has four stages:
+\begin{enumerate}
+\item \textbf{Dummy routes.} One route per node, depot--node--depot. All edges are sorted by decreasing saving.
+\item \textbf{Assignment.} Only edges $(i,j)$ are eligible where $j$ is a customer without supplier and $i$ is the
+last node of a route whose store still has product $p_j$. The first eligible edge is taken; if the tour
+length allows it, $j$ joins the route and that store becomes $\sigma(j)$.
+\item \textbf{Merging.} Whole routes are joined, again by decreasing saving, if tour length and capacity
+allow it.
+\item \textbf{Local search.} A 2-opt inside each route that rejects any move placing a customer before its supplier.
+\end{enumerate}
+
+\textbf{BRLH} replaces ``take the first edge'' in stages 2 and 3 by a draw from a geometric distribution:
+the edge in position $x=0,1,\dots$ of the eligible list is chosen with probability $\beta(1-\beta)^x$. As in the
+paper, every run draws its own $\beta$ uniformly from $[0.45,0.75]$, so the first edge is still the most
+likely. The method runs $N$ independent copies and returns the best; the paper uses $N=64$, and
+also a version, here BRLH$_{5\mathrm{s}}$, that keeps launching runs for five seconds. A hash map stores the
+best order known for every set of nodes, so a route found by one run can improve the solution of another.
+
+\section{Implementation and experiments}
+\label{sec:impl}
+
+\textbf{Twin programs.} \texttt{brlh.py} (Python~3.13, Numba~0.68) and \texttt{brlh.jl} (Julia~1.12) are line-by-line
+equivalents. Both use the same random generator, written by us, and the same floating-point operations. Each run has its own seed and the hash map is
+filled after every batch of runs, so the result does not depend on the number of threads.
+Consequently, with equal seeds any difference between languages is a difference in time, not in luck.
+
+\textbf{Changes to the original.} The paper does not mention the stop time $s$; we take it from
+Abdulkader's thesis~\cite{abdulkader2017}, where it counts for the tour length but not for the cost. If stage~2
+leaves a customer without supplier, we insert it at the cheapest feasible position. We also discard edges
+that can never be used again as soon as they are found.
+
+\textbf{Instances.} The 80 original files are not public. The thesis prints the first one, \texttt{a1}; we
+generated the other 79 with its rules and the same sizes: 19 small ones (3--6 stores, 6--18
+customers) and 60 large ones (10--25 stores, 25--150 customers). The large ones have three
+inventory levels: \emph{tight} (total stock 10--20\,\% above demand), \emph{relaxed} (50--100\,\%) and
+\emph{abundant} (every store could serve all the demand). Absolute costs are therefore comparable with the paper only on
+\texttt{a1}; elsewhere we compare gaps between methods.
+
+\textbf{References.} We reimplemented the two-phase heuristic of~\cite{abdulkader2018}, called AH in the paper, whose
+corrective step is only outlined in the thesis, so ours is an interpretation. We did not reimplement
+their ant colony (MAC). For the small instances we computed the optimum instead, by dynamic programming:
+with unit orders, whether a customer can be served next depends only on the set of nodes already visited, so the
+pair (visited set, last node) is an exact state for one route, and the best routes are then combined into a full plan. On
+\texttt{a1} it returns the published optimum.
+
+\textbf{Design.} The quality experiment follows the paper: 10 repetitions per instance, of which the best cost is
+reported, and one execution of BRLH$_{5\mathrm{s}}$. The languages are compared with equal work (64 runs, one and two
+threads) and with equal time (36 large instances, eight budgets from 5\,ms to 1\,s, 10 repetitions). Times are measured after
+compilation on a virtual machine with two Intel Xeon cores at 2.1\,GHz. An independent routine checked every
+constraint of~\eqref{eq:model} on the solutions of the quality experiment.
+
+\section{Results}
+\label{sec:res}
+
+\subsection{Reproduction of the paper}
+
+\begin{table}[!t]
+\centering
+\caption{Mean gaps (\%) in the paper~\cite{martins2021} and in this work; costs are the best of 10 repetitions
+(one for BRLH$_{5\mathrm{s}}$). \emph{Reference}: MAC in the paper, the optimum here. \emph{SD}: standard deviation
+of BRLH with 64 runs over the repetitions. --: not reported. \texttt{sb05} is left out of \emph{tight}.}
+\label{tab:repro}
+\scriptsize
+\setlength{\tabcolsep}{5.5pt}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{Small (20)} & \multicolumn{2}{c}{Large, tight (19)}
+ & \multicolumn{2}{c}{Large, relaxed (20)} & \multicolumn{2}{c}{Large, abundant (20)} \\
+Comparison & Paper & Ours & Paper & Ours & Paper & Ours & Paper & Ours \\
+\midrule
+LH vs.\ AH                          & --    & $-9.7$  & $-16$ & $-12.9$ & $-16$ & $-10.0$ & $-12$ & $-5.9$ \\
+BRLH, 1 run vs.\ AH                 & $-19$ & $-16.6$ & $-21$ & $-15.9$ & $-20$ & $-12.7$ & $-15$ & $-7.9$ \\
+BRLH, 64 runs vs.\ AH               & $-24$ & $-22.8$ & $-25$ & $-20.1$ & $-24$ & $-17.7$ & $-19$ & $-12.0$ \\
+BRLH, 64 runs vs.\ LH               & --    & $-14.2$ & $-11$ & $-8.2$  & $-10$ & $-8.4$  & $-8$  & $-6.4$ \\
+\midrule
+BRLH, 1 run vs.\ reference          & 14    & 16.5    & --    & --      & --    & --      & --    & -- \\
+BRLH, 64 runs vs.\ reference        & 7     & 7.5     & --    & --      & --    & --      & --    & -- \\
+BRLH$_{5\mathrm{s}}$ vs.\ reference & 4     & 1.7     & --    & --      & --    & --      & --    & -- \\
+SD                                  & 2.0   & 2.3     & 1.5   & 1.4     & 1.3   & 1.6     & 1.2   & 1.3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{The original instance.} On \texttt{a1} our code gives the published values: 479.19 for AH, 398.3
+for the best of 10 single runs, and 386.9 with 64 runs, which is the optimum.
+
+\textbf{Synthetic instances.} Table~\ref{tab:repro} shows the same picture as the paper. LH beats AH, one random run is slightly
+better than LH when the best of 10 is taken, and 64 runs add a clear gain. The gains over AH are largest with
+tight inventory and smallest with abundant inventory, also as published, and the spread between
+repetitions is similar. On the small instances the gaps are close to the paper's; on the large ones they are 3--7
+points smaller against AH. We cannot tell how much of this comes from the instances and how much
+from our version of AH, but the gain over LH, which does not involve AH, is also about 2--3 points smaller.
+
+\textbf{More runs.} Figure~\ref{fig:main}(a) repeats the convergence study of the paper. The first runs give most of the gain, and
+each further doubling adds 0.5--1.2 points. On the small instances the mean gap to the optimum, averaged over repetitions,
+falls from 11.1\,\% with 64 runs to 4.3\,\% with 4096. BRLH$_{5\mathrm{s}}$ finds 10 of the 20 optima, but it is still 14\,\% away on \texttt{sa15}.
+A likely reason is that no stage revises the supplier of a customer: 2-opt only reorders each route.
+
+\textbf{Feasibility.} LH and all the single runs fail on \texttt{sb05} (10 stores, 150 customers, tight), where some
+customer is left without supplier. With 64 runs a feasible solution was always found.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\linewidth]{figure1.pdf}
+\caption{(a) Mean gap to AH on the large instances against the number of runs, averaged over 10
+repetitions (not their best, as in Table~\ref{tab:repro}). (b) Mean gap to the best cost ever found, for equal time budgets with two threads
+(36 instances with 50, 100 and 150 customers).}
+\label{fig:main}
+\end{figure}
+
+\subsection{Numba against Julia}
+
+\begin{table}[!t]
+\centering
+\caption{Language comparison. \emph{Time}: 64 runs, preprocessing included, median of 10 repetitions
+averaged over the instances with that number of customers. \emph{Start-up}: from launching the program to the first
+solution (\texttt{sb20}, 64 runs). \emph{Delay}: time over the budget in 2880 executions with equal time.}
+\label{tab:lang}
+\scriptsize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrrrrrrrrrrr@{}}
+\toprule
+ & \multicolumn{4}{c}{Time, 1 thread (ms)} & \multicolumn{4}{c}{Time, 2 threads (ms)} & Start-up & \multicolumn{3}{c}{Delay (ms)} \\
+Customers & 25 & 50 & 100 & 150 & 25 & 50 & 100 & 150 & (s) & median & 95\,\% & max. \\
+\midrule
+Julia & 1.21 & 2.59 & 6.69 & 13.66 & 0.74 & 1.53 & 4.01 & 8.03  & 2.0 & 1.5 & 29.5 & 80.7 \\
+Numba & 1.62 & 3.52 & 9.46 & 19.44 & 0.93 & 2.08 & 5.65 & 11.58 & 0.6 (first time: 7.0) & 1.7 & 7.7 & 13.4 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Equal work.} The 1600 executions compared have exactly the same cost in both languages. Julia is faster at every size
+(Table~\ref{tab:lang}): on the large instances Numba takes 1.39 times as long with one thread and 1.38 with two. Building and
+sorting the savings lists accounts for part of it, since there Numba takes twice as long. Both programs gain a factor of about 1.7
+from the second thread.
+
+\textbf{Equal time.} The extra speed lets Julia complete about 10\,\% more runs in one second, and the mean gap to the best known cost is 2.01\,\% against
+2.11\,\% (Figure~\ref{fig:main}(b)). The advantage appears at all eight budgets (Wilcoxon signed-rank
+test over instances, $p<0.01$ in each, uncorrected), but it never exceeds about 0.3 points. Two facts explain it.
+First, the speed advantage shrinks: preprocessing, where Numba loses most, is done only once, and for the runs alone Numba takes
+1.2--1.3 times as long; besides, garbage collection uses about 10\,\% of Julia's time in this mode. Second,
+each doubling of the runs gives less than one point here, so a few more runs cannot change much.
+
+\textbf{Regularity.} For real-time use the worst case also matters. Julia ended more than 20\,ms late in 178 of the
+2880 executions (6\,\%); Numba never did. In a separate test of 720 calls, all 45 delays of that size coincided with
+54--68\,ms of garbage collection. Numba, in contrast, pays its compilation the first time: 7\,s, and 0.6\,s once the result is
+cached on disk, whereas our Julia script compiles in every session (2\,s).
+
+\textbf{Implementation details weigh as much as the language.} In a first version, a hash map allocated at full size
+made Julia look slower than Numba for budgets under 100\,ms. Letting it grow on demand reversed the
+conclusion. The thread settings also matter: since version~1.12, \texttt{julia -t 2} adds a third,
+interactive thread, and on our two cores the parallel part took 8.2\,ms instead of the 6.3\,ms of \texttt{julia -t 2,0}.
+
+\section{Conclusions}
+
+The algorithm can be rebuilt from its description. It returns the published costs on the one original
+instance available, and on synthetic ones it keeps the ranking of the methods, with smaller gains on the
+large sizes. Sixty-four runs take 8--12\,ms on average for 150 customers with two threads, so the claim of good solutions in
+milliseconds holds even without 64 cores.
+
+Julia is about 1.4 times faster, but the language hardly changes the cost of the solution. The choice can rest on other grounds: Julia for
+throughput, Numba for predictable response times. These conclusions are limited by the synthetic data and by a machine with
+only two cores; more cores could change how both languages scale. The clearest room for improvement is in the
+algorithm: a local search that moves customers between stores would act on the decision that 2-opt
+cannot touch. Another step, already suggested in~\cite{martins2021}, is to re-optimise when a store is lost or new customers
+appear.
+
+\paragraph{Code availability.} \sloppy The code is in the folder \texttt{2E-VRP} of our repository: \texttt{src/} holds both programs
+(\texttt{brlh.py}, \texttt{brlh.jl}), the instance generator, the reference methods and the scripts of the
+experiments; \texttt{data/} the 80 instances; \texttt{results/} the CSV files those scripts write.
+\texttt{src/analysis.ipynb} rebuilds the tables and Figure~\ref{fig:main} from the saved results without repeating the experiments, and
+\texttt{results/table\_costs.csv} lists the costs per instance. The first version of the hash map (Section~\ref{sec:res}) is not kept.
+
+\begin{thebibliography}{9}
+\footnotesize\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+\bibitem{martins2021} L.~do~C. Martins, P.~Hirsch and A.~A. Juan. Agile optimization of a two-echelon vehicle routing
+problem with pickup and delivery. \emph{Int.\ Trans.\ Oper.\ Res.}, 28(1):201--221, 2021.
+\bibitem{abdulkader2018} M.~M.~S. Abdulkader, Y.~Gajpal and T.~Y. ElMekkawy. Vehicle routing problem in omni-channel
+retailing distribution systems. \emph{Int.\ J.\ Prod.\ Econ.}, 196:43--55, 2018.
+\bibitem{abdulkader2017} M.~M.~S. Abdulkader. \emph{The Vehicle Routing Problem in Omni-Channel Retail Distribution
+Systems}. PhD thesis, University of Manitoba, 2017.
+\bibitem{clarke1964} G.~Clarke and J.~W. Wright. Scheduling of vehicles from a central depot to a number of delivery
+points. \emph{Oper.\ Res.}, 12(4):568--581, 1964.
+\end{thebibliography}
+
+\end{document}
