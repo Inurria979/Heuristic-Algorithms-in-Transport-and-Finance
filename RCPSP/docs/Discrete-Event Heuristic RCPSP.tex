@@ -1,0 +1,255 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}
+\usepackage[left=2cm,right=2cm,top=1.6cm,bottom=1.6cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{array}
+\usepackage{microtype}
+\usepackage[font=small,labelfont=bf,skip=4pt]{caption}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+\titlespacing*{\section}{0pt}{6pt plus 2pt minus 1pt}{3pt}
+\titlespacing*{\subsection}{0pt}{5pt plus 1pt minus 1pt}{2pt}
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{0.6em}{}
+\setlist[itemize]{topsep=2pt,itemsep=1pt,parsep=0pt,leftmargin=1.2em}
+\setlist[enumerate]{topsep=2pt,itemsep=1pt,parsep=0pt,leftmargin=1.4em}
+\setlength{\abovedisplayskip}{4pt}
+\setlength{\belowdisplayskip}{4pt}
+\setlength{\textfloatsep}{8pt}
+\renewcommand{\arraystretch}{1.05}
+\linespread{0.97}\selectfont
+
+\title{\vspace{-1.2cm}\bfseries Does the Self-Learning of a Discrete-Event Heuristic Learn?\\
+A Reproduction for Project Scheduling with Limited Resources}
+\author{Heuristic Algorithms in Transport and Finance --- Master's course assignment \\
+    Javier Salvatierra \\
+    Jesús Inurria
+}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+\vspace{-0.8cm}
+
+\begin{abstract}
+\noindent\small
+BR-DEH, by Martin et al.\ (2024), schedules projects with limited resources by combining a
+discrete-event heuristic, biased randomisation, a forward--backward local search, path relinking and a
+self-learning rule that tunes its parameters. We reimplement it in Python with Numba, run it on the
+original PSPLIB instances and change one component at a time. The published pattern is reproduced, but our
+mean gaps are 0.05, 0.26 and 0.72 points above the published averages for 30, 60 and 120 tasks with 1000 iterations;
+repeating the local search until it stops improving closes about half of that distance, and the rest remains
+unexplained. With 120 tasks the local search is worth 2.4 gap points, whereas learning is worth 0.36, of which the randomisation parameter $\beta$ gives 0.17.
+The rule for $\beta$ can hardly do more: it learns about five times per run and its mean $\beta$
+is confined to $[1/3,2/3]$. A variant that narrows the interval improves it by 0.10 points, still behind the
+best fixed $\beta$.
+\end{abstract}
+
+\section{Introduction}
+
+A project has tasks that must respect precedences and share limited resources, such as workers or machines. The
+Resource-Constrained Project Scheduling Problem (RCPSP) asks when to start each task so that the project ends as
+early as possible. It is NP-hard~\cite{blazewicz1983}. Martin, Herrero, Juan and Panadero~\cite{martin2024} address it with
+a \emph{discrete-event heuristic}, which builds the schedule by following the events that free
+resources, and turn it into the algorithm BR-DEH. One of its claimed contributions is a self-learning mechanism that tunes
+the algorithm while it runs, so that no previous calibration is needed. Their experiments evaluate the complete algorithm only, so
+the reader cannot tell how much that mechanism contributes.
+
+We ask two questions. Can the published results be reproduced from the description? And does the self-learning learn something useful? To
+answer the second we switch off or replace one component at a time. Below we state the problem, describe the
+algorithm and the experiments, report the results and discuss why we do not fully reach the published values.
+
+\section{The problem}
+\label{sec:model}
+
+Let $V=\{0,\dots,n+1\}$ be the tasks, where $0$ and $n+1$ are dummies for the start and the end. Task $j$ lasts
+$d_j$, cannot be interrupted, needs the tasks of $P_j$ to be finished and uses $r_{jk}$ units of each resource $k$, of
+which $R_k$ are available at any time. With $S_j$ the start time of task $j$, the RCPSP reads
+\begin{equation}
+\min\ S_{n+1}\quad\text{s.t.}\quad
+S_j\ge S_i+d_i\ \ \forall i\in P_j;\qquad
+\sum_{j:\,S_j\le t<S_j+d_j} r_{jk}\le R_k\ \ \forall t,k .
+\label{eq:model}
+\end{equation}
+Without the resource constraint the solution is immediate: the \emph{critical path}, the longest chain of
+precedences. It is a lower bound of the makespan and the reference of the gaps in the larger sets.
+
+\section{The BR-DEH algorithm}
+\label{sec:method}
+
+\textbf{Discrete-event heuristic (DEH).} For each unit of each resource, the algorithm keeps the time at which it
+becomes free. The candidates are the tasks whose predecessors are already scheduled. They are sorted by their earliest possible start and,
+in case of a tie, by one of 13 \emph{sorting policies}, such as shortest duration or earliest latest finish time (LFT). The first
+one is scheduled, the availability times are updated, its successors may become candidates, and so on.
+
+\textbf{Biased randomisation.} Instead of the first candidate, the one in position $x=0,1,\dots$ is drawn with probability
+proportional to $\beta(1-\beta)^x$. A $\beta$ close to 1 is almost greedy; a low one is almost uniform.
+
+\textbf{Local search (FBI).} The schedule is rebuilt backwards from the end, with every task as late as possible, and then
+forwards, with every task as early as possible. The \emph{extended} version of the paper does one backward
+pass for each final task of the project, which goes first, and one forward pass for each initial task.
+
+\textbf{Self-learning.} Each iteration draws $\beta$ from a triangular distribution on $[0,1]$ whose mode is the
+$\beta$ of the best solution so far (0.5 at the start), and takes either the policy of the best solution or a random one. Both
+are updated only when an iteration beats the best makespan.
+
+\textbf{Path relinking.} When the iterations end, the successive best solutions are compared in pairs: one is transformed step by step
+into the other, and every intermediate schedule is evaluated.
+
+\textbf{Our variant} changes only the rule for $\beta$. It draws from a triangular distribution on $[m-w,m+w]\cap[0,1]$, with
+$m=w=0.5$ at the start. Every iteration that at least \emph{equals} the best makespan moves $m$ by 20\,\% of
+the way towards its $\beta$ and shrinks $w$ by 5\,\%, down to 0.1. These values were fixed before the runs and not tuned.
+
+\section{Implementation and experiments}
+\label{sec:impl}
+
+\textbf{Code.} The original is written in Julia; ours in Python~3.13 with Numba. A run stops early if it reaches the critical path, since it
+cannot improve. The text leaves some points open. We reuse the best policy with probability 0.8, give each task the
+resource units that became free last, keep the best backward pass before going forwards, and do a single round of FBI, as the
+paper states for its experiments. In PSPLIB, one iteration then builds 7 schedules. A separate routine checked
+constraints~\eqref{eq:model} in every schedule reported.
+
+\textbf{Data.} We use the original instances of PSPLIB~\cite{kolisch1997}, from a public copy~\cite{kobe}: 480 each with 30, 60 and 90
+tasks (sets j30, j60, j90) and 600 with 120 (j120). As in the paper, the gap is measured against the optimum in j30 and against the critical path in the others.
+
+\textbf{Design.} The algorithm of the paper is run with 1000 iterations and 32 seeds, as in the original, and, to limit the
+computing time, with 5000 iterations and 5 seeds and with 50\,000 and one. The ablation uses 1000 iterations and 5 seeds
+per instance and variant. Variants are compared by a Wilcoxon signed-rank test on the mean gap of each
+instance, with Holm's correction for the 12 comparisons of each set. One run of 1000 iterations takes 0.12\,s on
+average in j120 (Intel Xeon, 2.1\,GHz).
+
+\section{Results}
+\label{sec:res}
+
+\begin{table}[!t]
+\centering
+\caption{Reproduction: average gap (\%) over all the seeds, and best of 32 seeds with 1000 iterations. Gaps to the optimum in j30 and to the critical
+path in j60 and j120. Our averages use 32, 5 and 1 seeds, the paper's always 32.}
+\label{tab:repro}
+\scriptsize
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{Best of 32, 1000 it.} & \multicolumn{2}{c}{Average, 1000 it.} & \multicolumn{2}{c}{Average, 5000 it.}
+ & \multicolumn{2}{c}{Average, 50\,000 it.} \\
+Set & Paper & Ours & Paper & Ours & Paper & Ours & Paper & Ours \\
+\midrule
+j30  & 0.02  & 0.04  & 0.13  & 0.18  & 0.04  & 0.09  & 0.02  & 0.03 \\
+j60  & 11.10 & 11.30 & 11.63 & 11.89 & 11.23 & 11.60 & 11.08 & 11.30 \\
+j120 & 33.34 & 33.96 & 34.58 & 35.30 & 33.65 & 34.67 & 33.28 & 34.00 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Reproduction.} Table~\ref{tab:repro} shows the published pattern: j30 is almost solved, the gaps grow with the size, and
+more iterations help less and less. Our values, however, are always somewhat worse. In j60 and j120 we need about 5000
+iterations to reach what the paper reports with 1000. Section~\ref{sec:limits} discusses this difference. The ablation compares our own runs with each other, and
+Section~\ref{sec:limits} checks that its conclusions do not depend on this difference.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\linewidth]{figure1.pdf}
+\caption{(a) Change in the mean gap when one component of the paper's algorithm is changed (1000 iterations, 5 seeds; bars: 95\,\%
+confidence interval over instances). Removing FBI is out of scale: $+1.07$ in j60 and $+2.44$ in j120. (b) Mode of $\beta$ after 1000 iterations in the instances of j120
+whose best known makespan exceeds the critical path.}
+\label{fig:main}
+\end{figure}
+
+\textbf{What each component contributes.} The local search dominates (Figure~\ref{fig:main}). Without it the gap grows by 0.54, 1.07 and
+2.44 points in j30, j60 and j120, and by 0.24, 0.60 and 1.41 if the algorithm without FBI is given 7000 iterations, that is, the same number of
+schedules. Everything else is much smaller. In j120, learning nothing costs 0.36 points, not learning $\beta$ 0.17, a random
+policy 0.17 and removing path relinking 0.11 (all $p<0.001$). In j60 these four effects are below 0.1 points, and in j30 none exceeds 0.02.
+
+\textbf{Does it learn?} Yes, in the right direction. In j120 high values of $\beta$ are better, and the mode ends at 0.72 on average in the instances that the critical path does not solve. There, the policy learned most often is LFT (32\,\% of the runs), although
+using LFT alone beats the learned choice by 0.20 points in the whole set. But learning is worth little, for two reasons. First,
+it only happens when the record is broken: in those instances, 5.6 times per run of 1000 iterations in j120, 4.4 in
+j60 and 3.1 in j30. Second, a triangular distribution on $[0,1]$ with mode $m$ has mean $(1+m)/3$. Whatever the
+mode, the mean stays between $1/3$ and $2/3$ and the standard deviation between 0.20 and 0.24, so the
+algorithm never concentrates on what it has learned. In j120 the mean $\beta$ only moves from 0.50 to 0.57.
+
+\textbf{Fixed and narrowing $\beta$.} A fixed $\beta=0.9$ beats the learned one by 0.40 points in j120, but
+loses 0.07 in j30. $\beta=0.7$ is never worse, and gains 0.11 in j120. Our variant tests the diagnosis: if it learns more often and
+concentrates, it should improve. It does, by 0.10 points in j120 ($p<0.001$; 0.11 with 5000 iterations), but not significantly in j60 or
+j30. It matches $\beta=0.7$ without having to choose it, and stays far from $\beta=0.9$ in j120.
+
+\textbf{A note on the published comparison.} The paper ranks its best of 32 seeds first among some 20 algorithms with 1000
+iterations. With its own average it would be 7th in j30, 9th in j60 and 6th in j120. Moreover, one iteration builds several
+schedules, so if the other works count schedules, the budgets are not equal. We have not checked
+what each of them counts.
+
+\section{Why we do not reach the published values}
+\label{sec:limits}
+
+\begin{table}[!t]
+\centering
+\caption{Other readings of the paper: change in our mean gap (points; negative = better) with 1000 iterations and 5 seeds. Last row: change needed to match
+the published average.}
+\label{tab:readings}
+\scriptsize
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Reading & j30 & j60 & j120 & Schedules/iteration (j120) \\
+\midrule
+FBI repeated until it does not improve               & $-0.02$ & $-0.13$ & $-0.31$ & 16.2 \\
+FBI: forward passes from every backward pass         & $-0.01$ & $-0.00$ & $-0.02$ & 13 \\
+FBI: standard, one pass each way                     & $+0.03$ & $+0.04$ & $+0.04$ & 3 \\
+Resource units: the first ones to become free        & $+0.01$ & $+0.03$ & $+0.02$ & 7 \\
+Best policy reused with probability 0.2, not 0.8     & $-0.01$ & $-0.00$ & $+0.04$ & 7 \\
+\midrule
+Needed to match the paper                            & $-0.05$ & $-0.26$ & $-0.72$ & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{What we can rule out.} It is not chance: in j120 our 32 seeds give set averages between 35.07 and 35.46, all above
+the published 34.58. Nor is it the instances, which are the originals, or infeasible schedules on our side, since all were checked. The other
+four readings of Table~\ref{tab:readings} hardly matter either.
+
+\textbf{The most likely cause} is the work done in each iteration. The paper describes an FBI that repeats while the solution
+improves, but says that the experiments use one round. If we let it repeat, about half of the
+difference disappears in the three sets. The authors' code may therefore do more in each iteration than we understood from the text.
+
+\textbf{Do our conclusions survive?} We repeated the ablation of the learning with the repeated FBI, our version closest to the published values (gap 34.99 in j120). Learning
+is worth even less there: in j120, learning nothing costs 0.27 points instead of 0.36, not learning $\beta$ 0.11 instead of 0.17, and our variant gains 0.05 instead of 0.10 (all
+$p<0.01$). A stronger local search leaves less to be learned.
+
+\textbf{What we could not test.} The other half may come from details that the paper does not give, such as how ties are broken, which solutions enter the
+elite list or the weight of one of the policies, or from an error of ours that the checks do not detect: they prove that the schedules are
+feasible, not that the algorithm is the same. The original code is not published with the article.
+
+\textbf{How to settle it.} The direct way is to ask the authors for their code, or for the makespan of each
+instance, and compare a single iteration step by step. Without it, we would count schedules instead of iterations,
+which removes the ambiguity about FBI, vary the undocumented details one by one, and use 32 seeds also with 5000 and 50\,000 iterations, which requires more computing power than ours.
+
+\section{Conclusions}
+
+BR-DEH can be rebuilt from its description up to a small but systematic difference, half of which we can explain. The algorithm works
+mainly because of its local search. Its self-learning does learn, but the way in which $\beta$ is drawn prevents it from using
+what it learns; narrowing the interval helps a little, which supports this explanation. For a practitioner,
+a fixed $\beta$ around 0.7 is as good as learning it. The natural next step is a rule that uses the result of
+every iteration, not only the records, judged with an equal number of schedules.
+
+\paragraph{Code availability.} \sloppy The code is in the folder \texttt{RCPSP} of our repository: \texttt{src/} holds the algorithm
+(\texttt{brdeh.py}), the reader and the experiments, \texttt{data/} the instances and \texttt{results/} the CSV files.
+\texttt{src/analysis.ipynb} rebuilds the tables and Figure~\ref{fig:main} from the saved results.
+
+\begin{thebibliography}{9}
+\footnotesize\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+\bibitem{martin2024} X.~A. Martin, R.~Herrero, A.~A. Juan and J.~Panadero. An agile adaptive biased-randomized discrete-event
+heuristic for the resource-constrained project scheduling problem. \emph{Mathematics}, 12(12):1873, 2024.
+\bibitem{blazewicz1983} J.~Blazewicz, J.~K. Lenstra and A.~H.~G. Rinnooy Kan. Scheduling subject to resource constraints:
+classification and complexity. \emph{Discrete Appl.\ Math.}, 5:11--24, 1983.
+\bibitem{kolisch1997} R.~Kolisch and A.~Sprecher. PSPLIB --- a project scheduling problem library. \emph{Eur.\ J.\ Oper.\ Res.},
+96:205--216, 1997.
+\bibitem{kobe} P.~Talbot. Data sets for scheduling problems. \url{https://github.com/ptal/kobe-scheduling}.
+\end{thebibliography}
+
+\end{document}
