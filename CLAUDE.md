@@ -21,6 +21,8 @@ proyectos; lo de un solo proyecto va en su `docs/` (p. ej. `TOP/docs/scratchpad.
 | `PFSP/` | Permutation Flow-Shop, NEH / RandNEH / ILS-ESP con β adaptativo (5 instancias de Taillard) | Código, artículo y presentación terminados; faltan las instancias en `data/` |
 | `GA/` | One-Max con un algoritmo genético (DEAP): selección por ruleta, torneo y aleatorización sesgada, ajuste de parámetros y validación | Código y presentación terminados (sin artículo) |
 | `simTOP/` | TOP con tiempos de viaje estocásticos: simheurística (PJS + BR + búsqueda local + simulación Monte Carlo) del paper de Juan et al. (2019), 141 instancias de p1–p3 (Numba) | Código, artículo y presentación terminados |
+| `simLearnCDP/` | CDP con capacidades estocásticas y no estáticas: sim-learnheurística de Ghorbani et al. (2024), 40 instancias `b02` de GKD-b/GKD-c/MDG-b (Python 3.14t + Numba, 12 hilos) | Código y artículo terminados; falta la presentación |
+| `BRTAOP/` | TOP con un Transformer entrenado con REINFORCE y decodificado con greedy, BR-Native o BR-Geo (Juan et al., 2026), probado en 3 instancias de Chao (PyTorch; entrenado en la GPU de Colab) | Código y artículo terminados; falta la presentación |
 | `verifTOP/` | **Experimento propio, NO del máster.** Verificación formal del TOP con Lean 4, Rust + Verus y Python (mypy --strict, Hypothesis, CrossHair, z3); instancias de Chao y una mínima didáctica | Terminado (código, juez en ronda 5 y guía en `verifTOP/docs/`) |
 
 ## Estructura obligatoria de cada subproyecto
@@ -64,7 +66,8 @@ que se pida expresamente.
 ## Entorno
 
 - Python 3.14 y **uv** en todos los proyectos, salvo `GRASP/`, `PFSP/` y `GA/`, que fijan 3.13
-  porque sus resultados se generaron con esa versión. No hay `pyproject.toml` en la
+  porque sus resultados se generaron con esa versión, y `simLearnCDP/`, que fija `3.14t`
+  (free-threaded). No hay `pyproject.toml` en la
   raíz ni workspace de uv: cada carpeta resuelve y bloquea sus dependencias por separado.
 - `TOP/` es solo Rust (rayon, perfil release agresivo único): experimentos, figuras e informes
   van en el crate; no se añade Python a su flujo.
@@ -73,8 +76,9 @@ que se pida expresamente.
 - Ejecutar un notebook sin interfaz (desde la carpeta del subproyecto):
   `uv run --with nbconvert jupyter nbconvert --to notebook --execute --inplace src/<nb>.ipynb`
 - Windows: si uv falla al enlazar ficheros, usa `UV_LINK_MODE=copy`.
-- Algunos experimentos tardan (POP ~6 min, TSP ~75 s, GRASP ~22 min, simTOP ~25 s, PFSP con
-  `PFSP_RERUN=1` mucho más, rejilla de TOP ~2 min): no los relances sin necesidad.
+- Algunos experimentos tardan (POP ~6 min, TSP ~75 s, GRASP ~22 min, simTOP ~25 s, simLearnCDP
+  E1 ~160 min y E2 ~20 min, PFSP con `PFSP_RERUN=1` mucho más, rejilla de TOP ~2 min,
+  entrenamiento de BRTAOP ~6,8 h en una GPU de Colab, que gasta unidades): no los relances sin necesidad.
 
 ## Git
 
@@ -83,8 +87,8 @@ que se pida expresamente.
 - No se sube: `ignore/`, `.venv/`, cachés de Python y herramientas, auxiliares de LaTeX.
 - No añadas reglas al `.gitignore` que excluyan PDFs de `docs/`.
 - Git está en Windows con `core.ignorecase=true`: los nombres de carpeta van en mayúsculas
-  (`POP`, `TSP`, `VRP`, `DTOP`, `TOP`, `GRASP`, `PFSP`, `GA`), salvo las prácticas de simulación, que empiezan por `sim` en minúsculas
-  seguido del problema en mayúsculas (`simTOP`); para cambiar solo mayúsculas/minúsculas hay que pasar por
+  (`POP`, `TSP`, `VRP`, `DTOP`, `TOP`, `GRASP`, `PFSP`, `GA`, `BRTAOP`), salvo las prácticas de simulación, que empiezan por `sim` en minúsculas
+  seguido del problema (`simTOP`, `simLearnCDP`); para cambiar solo mayúsculas/minúsculas hay que pasar por
   un nombre intermedio o por `git rm --cached`.
 - Solo haz commit o push cuando se pida.
 

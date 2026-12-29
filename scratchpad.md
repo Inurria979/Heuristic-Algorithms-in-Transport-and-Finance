@@ -1,7 +1,7 @@
 # Scratchpad del repositorio — traspaso entre sesiones
 
 Notas internas, en español, para que otra sesión (de Claude o de un compañero) siga desde
-aquí. Última actualización: **27-12-2026**. Las notas de un solo proyecto van en su propio
+aquí. Última actualización: **28-12-2026**. Las notas de un solo proyecto van en su propio
 `docs/` (p. ej. [`TOP/docs/scratchpad.md`](TOP/docs/scratchpad.md)); aquí va lo que afecta a
 varios proyectos o al repositorio entero.
 
@@ -314,7 +314,7 @@ lo de «solo planes gratuitos» del §6 para Gemini; las API gratuitas quedan de
 - **`agente.py`:** ejecuta cualquier agente de `.claude/agents/` con un modelo de `agy` (cuerpo del
   `.md` + `CLAUDE.md` + tarea, con una cabecera de contexto). Lo lanza el orquestador con Bash en
   segundo plano; exit 1 → respaldo con el agente de Claude. Registros en `<P>/ignore/agentes_externos/`.
-- **Ciclo de código:** `code-writer` Sonnet con esfuerzo high; `code-reviewer` en Gemini: Hydrogen
+- **Ciclo de código:** `code-writer` Sonnet con esfuerzo high; `code-reviewer` en Gemini: Helium
   High (tareas acotadas) o Neon Medium (algoritmo, fidelidad, varios módulos, tras un DESACUERDO).
 - **`/paper-loop`:** escribe Claude (hereda la sesión); revisa Gemini Neon High en rondas impares y
   Claude en las pares; la última ronda y la confirmación tras un APROBADO de Gemini son de Claude.
@@ -325,6 +325,9 @@ lo de «solo planes gratuitos» del §6 para Gemini; las API gratuitas quedan de
   entorno heredado. `agy models` también ofrece Claude Opus/Sonnet 5.5 (cuota aparte del plan).
 - `uv run server.py --check`: el modelo de DeepSeek (`deepseek-ai/deepseek-v4.1-flash`) ya no aparece
   en NIM (NOT FOUND); no se ha tocado porque ya no está por defecto.
+
+- **28-12-2026:** por decisión del usuario, Helium High (`gemini-helium-high`, sin el «4» en el slug)
+  sustituye a Hydrogen High en todo el flujo.
 
 ## 9. Misma estructura en todos los proyectos (27-12-2026, sin commit)
 
@@ -337,3 +340,38 @@ lo de «solo planes gratuitos» del §6 para Gemini; las API gratuitas quedan de
 - **PFSP:** creada `data/` con `.gitkeep`; siguen faltando las instancias (§4.1).
 - **VRP:** quitados dos `.gitkeep` que sobraban.
 - Se mantienen a propósito: `TOP/` sin entorno de Python y los notebooks de `PFSP/results/v1…` y `v2…` (§4.6).
+
+## 10. simLearnCDP: código y artículo terminados (29-12-2026)
+
+- `/orquestar simLearnCDP` según `docs/explicacion_paper.md`: `nucleo` APROBADO en r1, `experimento` en r2,
+  `refactor` en r1 (18 ficheros → 5, a petición del usuario), `cuaderno` en r1 y `readme` en r2. Plan e
+  informes en `simLearnCDP/ignore/` (no se suben).
+- **Código:** `src/model.py`, `heuristic.py`, `search.py`, `experiments.py` (`e1` | `e2`), `checks.py` y
+  `simlearncdp.ipynb`. Python 3.14t sin GIL + Numba, 12 hilos.
+- **E1** (40 instancias × 2 niveles, una ejecución): gap medio/mediano +19,60/+4,72 % (alto) y +15,86/+5,13 %
+  (bajo). La media la suben las MDG-b; 5 de 80 ejecuciones quedan por debajo del paper. Se generó con el código anterior a la
+  refactorización, comprobado equivalente.
+- **E2:** 686–984 veces más soluciones que el mismo código sin compilar con un hilo, pero el valor solo cambia entre
+  −0,3 y +2,3 %. Es la segunda medida: la primera coincidió con otra carga en el equipo.
+- **Artículo (29-12-2026):** `docs/Capacitated Dispersion Problem.tex` y su PDF, 3 páginas. APROBADO por Claude en r3
+  (r1 Gemini Neon, r2 y r3 Claude); quedan 7 menores opcionales en `ignore/paper_loop/revision_r3.md` y dos dudas
+  para los autores en `docs/preguntas_abiertas.md` (entrega del código y equipo usado).
+- **Pendiente:** presentación y `revisor-final`; decidir si la normalización de la ec. 4.2 (el
+  paper no normaliza) va a la §11 de la especificación; y probar la hipótesis de que elegir la élite con solo 100
+  simulaciones favorece soluciones con suerte.
+- **Agentes:** Gemini funcionó como escritor (`agente.py --agent code-writer`, Helium). Una llamada acabó en
+  FAILED por tiempo de espera agotado tras escribir ya sus ficheros: comprobarlos antes de relanzar.
+
+## 11. BRTAOP: código y artículo terminados (29-12-2026)
+
+- `/orquestar BRTAOP` según `docs/explicacion_paper.md` (Juan et al., 2026): `nucleo`, `entrenamiento`, `evaluacion`, `cuaderno` y
+  `readme` APROBADOS en r1 (Gemini). Plan e informes en `BRTAOP/ignore/` (no se suben).
+- **Entrenamiento:** T4 de Colab, 51 épocas (paró por paciencia 10; límite 100), 6,8 h y 9,31 unidades en total. `results/model.pt` es la red
+  de la época 41. El usuario puso un tope de 60 unidades y confirmó los vehículos restantes en el contexto del decoder.
+- **Resultado, contrario al paper:** gap medio 7,06 % greedy, 2,82 % native, 7,06 % geo 0,3 y 5,67 % geo 0,5. Casi todo lo decide
+  p5.3.n (64 nodos, fuera del rango de entrenamiento). No se ha ajustado nada para acercarse al paper.
+- **Artículo:** 3 páginas en `docs/`. r1 Gemini (1 B, 1 I, corregidos), r2 Claude APROBADO; después solo se aplicaron 7 menores de redacción.
+- **Pendiente:** presentación y `revisor-final`; `docs/preguntas_abiertas.md` (entrega del código). Ampliar a más
+  instancias de Chao solo cuesta inferencia (CPU, segundos).
+- **Colab desde el portátil:** scripts en `BRTAOP/ignore/colab/`; la CLI va en WSL Debian. Los `exec` largos se cortan: lanzar el
+  trabajo suelto y sondear.

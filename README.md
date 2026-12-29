@@ -19,6 +19,8 @@ project, and `DTOP/`, which has the same layout but no code.
 | [`PFSP/`](PFSP/) | **Permutation Flow-Shop Problem.** NEH, RandNEH and ILS-ESP of Juan et al. (2014) with an adaptive β of our own, on five Taillard instances (20 to 500 jobs). | Finished (instance files still to be added to `data/`) | [`src/PFSP_RandNEH_ILS_ESP_en.ipynb`](PFSP/src/PFSP_RandNEH_ILS_ESP_en.ipynb) + 3-page article in `docs/` (`.tex` and PDF) + class presentation |
 | [`GA/`](GA/) | **One-Max with a genetic algorithm** (DEAP). Roulette, tournament and biased-randomised parent selection, sequential tuning of the other parameters and validation with new seeds, on 100-bit strings. | Finished | [`src/`](GA/src/) (two notebooks) + class presentation |
 | [`simTOP/`](simTOP/) | **Team Orienteering Problem with stochastic travel times.** Simheuristic of Juan et al. (2019): PJS savings with geometric biased randomisation and local search, then fast and intensive Monte Carlo simulation with lognormal times, on the 141 feasible instances of Chao sets p1–p3 and three variance levels; Numba. | Finished | [`src/simtop.py`](simTOP/src/simtop.py) + [`src/analysis.ipynb`](simTOP/src/analysis.ipynb) + 3-page article in `docs/` (`.tex` and PDF) + class presentation |
+| [`simLearnCDP/`](simLearnCDP/) | **Capacitated Dispersion Problem with stochastic and non-static capacities.** Sim-learnheuristic of Ghorbani et al. (2024): biased-randomised construction, local search, Monte Carlo simulation and a shared logistic-regression white box, on 40 `b02` instances (`GKD-b`, `GKD-c`, `MDG-b`); free-threaded Python 3.14t and Numba (12 threads). | Code and article finished (presentation pending) | [`src/`](simLearnCDP/src/) (5 modules + [`simlearncdp.ipynb`](simLearnCDP/src/simlearncdp.ipynb)) + [`results/`](simLearnCDP/results/) |
+| [`BRTAOP/`](BRTAOP/) | **Team Orienteering Problem with a biased-randomised Transformer.** Transformer trained with REINFORCE and decoded greedily, by sampling its probabilities or by geometric biased randomisation over its ranking (Juan et al., 2026), tested on three Chao instances; PyTorch, trained on a Google Colab GPU. | Code and article finished (presentation pending) | [`src/`](BRTAOP/src/) (modules + [`brtaop.ipynb`](BRTAOP/src/brtaop.ipynb)) + [`results/`](BRTAOP/results/) + 3-page article in `docs/` (`.tex` and PDF) |
 | [`verifTOP/`](verifTOP/) | **Own side experiment, not part of the course.** Formal verification of the Team Orienteering Problem: feasibility checker, route-length and removal lemmas proved or checked with Lean 4, Rust + Verus and Python (mypy `--strict`, Hypothesis, CrossHair, z3), on the Chao instances and a tiny didactic one. | Finished (code, judge round 5, guide) | [`README.md`](verifTOP/README.md) + guide in Spanish [`docs/guia_verificacion_formal.md`](verifTOP/docs/guia_verificacion_formal.md) |
 
 Each folder has its own `README.md` with the model, the method and the results.
@@ -121,6 +123,22 @@ Heuristic-Algorithms-in-Transport-and-Finance/
 │   ├── results/            runs.csv, best.csv, summary CSVs, figures/
 │   └── ignore/
 │
+├── simLearnCDP/
+│   ├── .python-version (3.14t), pyproject.toml, uv.lock, .venv/
+│   ├── src/                model.py, heuristic.py, search.py, experiments.py, checks.py, simlearncdp.ipynb
+│   ├── data/               40 b02 instances (GKD-b, GKD-c, MDG-b)
+│   ├── docs/               Ghorbani et al. (2024) paper, specification, paper_reference.csv, scratchpad
+│   ├── results/            e1_simlearn*.csv, e2_performance*.csv, figures/
+│   └── ignore/             authors' repo copy, Numba cache, review reports
+│
+├── BRTAOP/
+│   ├── .python-version, pyproject.toml, uv.lock, .venv/
+│   ├── src/                instances.py, env.py, model.py, decoding.py, train.py, evaluate.py, checks.py, brtaop.ipynb
+│   ├── data/               three Chao instances, bks_chao.csv, top_reference.csv
+│   ├── docs/               Juan et al. (2026) paper, specification, article (`.tex` + PDF)
+│   ├── results/            model.pt, training_log.csv, test_runs.csv, test_summary.csv, figures/
+│   └── ignore/
+│
 └── verifTOP/               own side experiment, not part of the course
     ├── .python-version, pyproject.toml, uv.lock, .venv/
     ├── CLAUDE.md           project-specific rules for the coding agent
@@ -137,7 +155,8 @@ to `../results/`.
 ## Environments
 
 All Python projects pin **Python 3.14** and are managed with **uv**, except `GRASP/`,
-`PFSP/` and `GA/`, which pin 3.13, the version their saved results were produced with. `TOP/` needs
+`PFSP/` and `GA/`, which pin 3.13, the version their saved results were produced with, and
+`simLearnCDP/`, which pins free-threaded **3.14t** for GIL-free multi-threading with Numba. `TOP/` needs
 only [rustup](https://rustup.rs/) (see its README). They are deliberately
 *independent*: there is no `pyproject.toml` at the repository root and **no uv workspace**,
 so every folder resolves and locks its own dependencies and their `.venv` can never
