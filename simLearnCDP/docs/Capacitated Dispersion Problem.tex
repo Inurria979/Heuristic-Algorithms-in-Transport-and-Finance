@@ -1,0 +1,315 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}
+\usepackage[left=2cm,right=2cm,top=1.6cm,bottom=1.6cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{array}
+\usepackage{microtype}
+\usepackage[font=small,labelfont=bf,skip=4pt]{caption}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage[hidelinks]{hyperref}
+
+\titlespacing*{\section}{0pt}{6pt plus 2pt minus 1pt}{3pt}
+\titlespacing*{\subsection}{0pt}{5pt plus 1pt minus 1pt}{2pt}
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{0.6em}{}
+\setlist[itemize]{topsep=2pt,itemsep=1pt,parsep=0pt,leftmargin=1.2em}
+\setlist[enumerate]{topsep=2pt,itemsep=1pt,parsep=0pt,leftmargin=1.4em}
+\setlength{\abovedisplayskip}{4pt}
+\setlength{\belowdisplayskip}{4pt}
+\setlength{\textfloatsep}{8pt}
+\renewcommand{\arraystretch}{1.05}
+\linespread{0.97}\selectfont
+
+\lstset{basicstyle=\ttfamily\scriptsize, columns=fullflexible, keepspaces=true,
+        breaklines=true, frame=lines, numbers=left, numberstyle=\tiny\color{gray},
+        commentstyle=\color{gray}, stringstyle=\color{teal!70!black},
+        keywordstyle=\bfseries, showstringspaces=false, upquote=true}
+
+\title{\vspace{-1.2cm}\bfseries A Parallel Sim-Learnheuristic for the Capacitated\\
+Dispersion Problem with Stochastic and Non-Static Capacities}
+\author{Heuristic Algorithms in Transport and Finance --- Master's course assignment \\
+    Javier Salvatierra \\
+    Jesús Inurria
+}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+\vspace{-0.8cm}
+
+\begin{abstract}
+\noindent\small
+The Capacitated Dispersion Problem (CDP) opens facilities as far apart as possible while their joint
+capacity covers a demand. We implement in Python the sim-learnheuristic of Ghorbani et al.\ (2024) for
+capacities that are random or fail with an unknown probability: a biased-randomised metaheuristic
+proposes, Monte Carlo simulation examines and a logistic regression learns. On their 40 instances the
+median gap to their values is $+4.72\,\%$ (high uncertainty) and $+5.13\,\%$ (low), and the mean, inflated
+by one family, $+19.60$ and $+15.86\,\%$. The comparison is not like for like: we use 12 threads, another
+computer and our own draw of unpublished data. On three instances, Numba and 12 threads generate 686--984 times more
+solutions per second than the same uncompiled code on one thread, yet the final value changes by only $-0.30$ to
+$+2.27\,\%$.
+\end{abstract}
+
+\section{Introduction}
+
+A company must open some of $n$ candidate facilities. They should be far from each other, so that they do
+not compete or fail together, and their joint capacity must cover a demand $B$. The Capacitated Dispersion
+Problem (CDP)~\cite{rosenkrantz2000} maximises the smallest distance between two open facilities under
+that constraint, and it is NP-hard~\cite{ghorbani2024}. Ghorbani et al.~\cite{ghorbani2024} add
+uncertainty: some capacities are \emph{stochastic} (random with a known distribution) and others
+\emph{non-static} (all or nothing, with a probability that depends on the state of the node and that the
+algorithm does not know). They solve it with a \emph{sim-learnheuristic}, a metaheuristic helped by
+simulation and machine learning. Of their four variants we implement only the complete one,
+\emph{MSBR-Sim-ML} (MSBR: multi-start biased-randomised), so we do not measure what learning contributes on its own.
+
+We use their 40 instances: \texttt{GKD-b} ($n=50$ and $150$) and \texttt{GKD-c} ($n=500$), with Euclidean
+distances~\cite{marti2010}, and \texttt{MDG-b} ($n=500$), with distances drawn at random between 0 and
+1000~\cite{duarte2007}. The file \texttt{GKD-b\_11\_n50\_b02\_m5} is instance 11 of its family, with 50
+nodes and $B$ equal to 20\,\% of the total capacity (\texttt{b02}); it stores $B$, the capacities (1--1000
+over the 40 files) and the distance matrix. The reference values are those of Tables~3 and~4
+of~\cite{ghorbani2024}. Below we state the model, describe the method and our implementation, and
+report two experiments: a comparison with the paper (E1) and the effect of compilation and threads (E2).
+
+\section{The model}
+\label{sec:model}
+
+Let $V=\{0,\dots,n-1\}$ be the nodes, $d_{ij}=d_{ji}$ their distances, $c_i$ the mean or nominal capacity of
+node $i$ and $C_i$ the capacity it really delivers. A solution is a subset $S\subseteq V$, and we solve
+\begin{equation}
+\max_{S\subseteq V,\ |S|\ge2}\ f(S)\,R(S)
+\qquad\text{with}\qquad
+f(S)=\min_{i<j,\ i,j\in S} d_{ij},\qquad
+R(S)=P\Big(\sum_{i\in S} C_i\ge B\Big).
+\label{eq:model}
+\end{equation}
+In~\eqref{eq:model}, $f$ is the \emph{dispersion}, $R$ the \emph{reliability}, and their product, the
+\emph{value}, is the expected dispersion if a day on which the demand is not covered is worth zero. The
+paper writes the reliability as a constraint, $R(S)\ge\alpha$, without giving $\alpha$; the product is
+what the authors' code computes, and it agrees with their tables. With $C_i=c_i$ the model is the
+deterministic CDP. As in~\cite{ghorbani2024}, the parity of the index, counted from 0 as in their code, sets the type
+of node:
+\begin{itemize}
+\item \textbf{Even nodes are stochastic:} $C_i$ is lognormal with mean $c_i$ and variance $k\,c_i$ ($k$ is labelled
+$\sigma$ in Table~2 of the paper).
+\item \textbf{Odd nodes are non-static:} $C_i=c_i$ with probability $p_i$ and $0$ otherwise, where
+\begin{equation}
+p_i=\big(1+e^{-(\beta_0+\beta_1c_i+\beta_2\,sd_i+\beta_3\,od_i)}\big)^{-1}
+\label{eq:blackbox}
+\end{equation}
+and $sd_i,od_i\in\{0,1\}$ describe seasonal demand and operational disruption ($1$ is favourable).
+\end{itemize}
+The high level of uncertainty has $k=10$ and $\beta=(-1.5,\,0.005,\,2,\,1)$; the low one, $k=5$ and
+$\beta=(-0.7,\,0.01,\,0.8,\,1)$. A non-static node with $c_i=500$ and both conditions unfavourable works
+73.1\,\% of the time at the high level and 98.7\,\% at the low one, whereas the standard deviation of a
+stochastic node of that size is only 71 and 50 units.
+
+One property shapes the method: adding a node can never raise $f$ (there are more pairs) nor lower $R$
+(capacities are not negative). The problem is thus a trade-off between distance and spare capacity.
+
+\section{The sim-learnheuristic}
+\label{sec:method}
+
+Equation~\eqref{eq:blackbox} is a \emph{black box}: only the simulator evaluates it, and the search sees
+just whether a node worked. The \emph{white box}, a logistic regression on the same variables fitted to those
+observations, returns an estimate $\hat p_i$ (0.5 at the start; 1 for even nodes). The steps
+are:
+\begin{enumerate}
+\item \textbf{Construction.} The first two nodes are the ends of an edge and the rest are added one by
+one. With \emph{biased randomisation}~\cite{grasas2017}, the element in position
+$\lfloor\ln U/\ln(1-b)\rfloor$ of the ranking, counted from 0, is taken (modulo its length), $U\sim\text{Unif}(0,1]$. Edges
+and nodes are ranked in decreasing order of
+\begin{equation}
+h_{ij}=\delta\,\frac{d_{ij}}{\max d}+\frac{1-\delta}{2}\,\frac{\hat p_ic_i+\hat p_jc_j}{\max c},
+\qquad
+h_i=\delta\,\frac{\min_{j\in S}d_{ij}}{\max_{v\notin S}\min_{j\in S}d_{vj}}
++(1-\delta)\,\frac{\hat p_ic_i}{\max_{v\notin S}c_v}.
+\label{eq:scores}
+\end{equation}
+The parameters $b,\delta\in(0,1)$ are given in Section~\ref{sec:impl}. Nodes enter until $S$ covers $B$ in 20 simulated scenarios out of 20.
+\item \textbf{Local search.} The oldest node leaves and the node farthest from the rest (other than the one
+just removed) enters, and further nodes follow until the
+20 scenarios pass. The best $f$ is kept, and the search stops after 50 swaps without improvement.
+\item \textbf{Short simulation.} The \emph{elite} holds the 10 best distinct solutions found. While it is not
+full, or if $f(S)$ exceeds its worst value, $S$ is simulated in 100 scenarios and may enter. Since $R\le1$, no solution that could
+enter is discarded.
+\item \textbf{Learning.} Only after a short simulation, the odd-node draws that the thread has accumulated in
+steps 1--3, including those of solutions that were not simulated, are pooled and the white box is refitted.
+\item \textbf{Long simulation.} When time runs out, the elite is simulated in 1000 \emph{new} scenarios
+and the solution with the largest $f\,R$ is returned.
+\end{enumerate}
+The last step is needed because 100 scenarios can be lucky. In a trial of 1000 solutions on
+\texttt{GKD-b\_11} (high level), a solution with $f=142.9$ led the elite with $R=0.96$; over 1000 new scenarios
+$R$ was 0.911 and it fell to last place.
+
+\section{Implementation}
+\label{sec:impl}
+
+The code is written in free-threaded Python~3.14 (\texttt{3.14t}, without the global interpreter lock) with
+NumPy 2.5.5 and Numba 0.68.1. The model is in \texttt{model.py}, steps 1--2 in
+\texttt{heuristic.py}, the threads in \texttt{search.py} and an explained version in
+\texttt{simlearncdp.ipynb}. Twelve threads run
+steps 1--4 at the same time and share the elite and the white box, so each one learns from the draws of
+all. Two counters per non-static node (draws and successes) are all the data the regression needs.
+
+\textbf{What the paper does not specify.} From~\cite{ghorbani2024} we take the levels, the 100 and 1000
+scenarios and the time limits: 60\,s, or 180\,s if $n=500$. From the authors' published code come
+$\delta\sim\text{Unif}(0.6,0.9)$, the 50 swaps and the use of $k$ as a variance factor. The
+elite size and the parameter $b$, which rotates over $0.2,0.3,\dots,0.7$ after one greedy solution, are ours
+(their code uses $b=0.3$).
+The values of $sd_i$ and $od_i$ are not published: we draw them once per instance with probability
+$0.5$ and a fixed seed (2024).
+
+\textbf{Departures from the text of the paper.} The paper builds with expected capacities until $S$ is
+feasible, swaps one node for one in the local search and simulates only afterwards. Like the authors'
+code, we simulate inside both phases: the 20-scenario test decides when to stop adding nodes, so a swap
+may add several. Another departure, this one ours, is the edge
+score in~\eqref{eq:scores}: Eq.~4.2 of the paper adds distances and capacities in their
+original units; we normalise both, as the paper itself does for nodes (its Eq.~4.3). In \texttt{GKD-c}
+distances do not exceed 23.8 and capacities reach 1000, so without normalising, capacity alone would almost decide the first edge. We have not measured the effect of either change.
+
+\textbf{Protocol.} E1 runs the 40 instances at both levels and compares our value with the
+column \emph{MSBR-Sim-ML (d)} of the paper, with
+$\text{gap}=100\,(\text{ours}-\text{paper})/\text{paper}$: positive is better. E2 runs three
+instances at the high level with and without Numba, on 1 and 12 threads. Each case is run \emph{once} (seed~1), so we
+cannot report variability between runs. We use a 6-core, 12-thread AMD Ryzen 5 5500U; compilation is not timed. Solution
+counts of E1 and E2 should not be compared, because the code was reorganised in between. As a check, $f$ and $R$ of every final solution were recalculated without the kernels in
+100\,000 new scenarios: all values of $f$ coincide, $R$ differs by at most 0.013 and the median gaps become
+$+4.70$ and $+5.00\,\%$.
+
+\section{Computational results}
+\label{sec:res}
+
+Table~\ref{tab:results} summarises E1 by family, Figure~\ref{fig:gap} shows every instance and
+Table~\ref{tab:speed} gives E2.
+
+\begin{figure}[!htb]
+\centering
+\graphicspath{{../results/figures/}}
+\includegraphics[width=0.8\textwidth]{e1_gap.png}
+\caption{E1: gap of our value to column \emph{(d)} of~\cite{ghorbani2024} per instance, at the high (blue
+circles) and low (orange squares) levels. Above the line our value is larger.}
+\label{fig:gap}
+\end{figure}
+
+\textbf{Comparison with the paper.} Our value is below the paper's in 4 of the 40 instances at the high
+level and in 1 at the low one, where another ties. The median gaps are $+4.72$ and $+5.13\,\%$; the means,
+$+19.60$ and $+15.86\,\%$, are pulled up by \texttt{MDG-b}, and without it they are $+5.14$ and
+$+4.17\,\%$. This does not show that our version is a better method. We spend the same clock time but on 12
+threads and another computer (theirs is an i3 at 2\,GHz, with no mention of parallelism), and our
+$sd_i$ and $od_i$ are not theirs, so on each instance the two problems differ. In \texttt{GKD-b} with $n=50$ the two
+largest gaps at the high level, $24.73$ and $28.73\,\%$ (\texttt{GKD-b\_16} and \texttt{17}), are those
+where the paper reports its lowest reliabilities in the family, 0.87 and 0.76.
+
+\begin{table}[!t]
+\centering
+\caption{E1: mean values and gap to column \emph{(d)} of Tables~3--4 of~\cite{ghorbani2024}. \emph{Det.}:
+their deterministic solution; \emph{Nodes}: mean size of
+our solutions; \emph{Spare}: mean excess of the nominal capacity of our solutions over $B$; \emph{Gen.}: mean solutions
+generated per run, in thousands. In the rows \textbf{All}, the median and the extremes are those of the 40
+instances.}
+\label{tab:results}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrrrrrrrrrrrrr@{}}
+\toprule
+ & & & & \multicolumn{3}{c}{Value} & \multicolumn{4}{c}{Gap (\%)} & \multicolumn{2}{c}{Reliability} & & Spare & Gen. \\
+\cmidrule(lr){5-7}\cmidrule(lr){8-11}\cmidrule(lr){12-13}
+Level & Family & $n$ & Inst. & Det. & Paper & Ours & Mean & Median & Min & Max & Paper & Ours & Nodes & (\%) & ($10^3$) \\
+\midrule
+High & \texttt{GKD-b} & 50 & 10 & 112.33 & 102.26 & 104.83 & 5.84 & 1.81 & $-$4.95 & 28.73 & 0.950 & 0.985 & 8.6 & 19.6 & 699 \\
+ & \texttt{GKD-b} & 150 & 10 & 117.77 & 109.12 & 114.23 & 4.85 & 4.14 & $-$0.28 & 8.60 & 0.983 & 0.994 & 25.5 & 13.0 & 240 \\
+ & \texttt{GKD-c} & 500 & 10 & 9.11 & 8.55 & 8.95 & 4.73 & 4.05 & 2.20 & 10.29 & 0.991 & 0.998 & 87.6 & 9.2 & 135 \\
+ & \texttt{MDG-b} & 500 & 10 & 46.64 & 26.91 & 43.21 & 62.97 & 58.50 & 31.91 & 111.28 & 0.949 & 0.994 & 80.7 & 8.2 & 127 \\
+ & \textbf{All} & & \textbf{40} & 71.46 & 61.71 & 67.80 & \textbf{19.60} & \textbf{4.72} & $-$4.95 & 111.28 & 0.968 & 0.993 & 50.6 & 12.5 & 300 \\
+\midrule
+Low & \texttt{GKD-b} & 50 & 10 & 112.33 & 105.85 & 109.04 & 3.71 & 2.20 & $-$0.09 & 11.47 & 0.992 & 0.989 & 7.8 & 8.1 & 728 \\
+ & \texttt{GKD-b} & 150 & 10 & 117.77 & 112.49 & 116.85 & 4.18 & 4.61 & 1.13 & 6.55 & 0.994 & 1.000 & 24.3 & 6.7 & 261 \\
+ & \texttt{GKD-c} & 500 & 10 & 9.11 & 8.68 & 9.08 & 4.61 & 4.52 & 2.22 & 7.14 & 0.993 & 1.000 & 81.5 & 3.7 & 135 \\
+ & \texttt{MDG-b} & 500 & 10 & 46.64 & 31.91 & 47.02 & 50.94 & 51.25 & 15.90 & 81.53 & 0.988 & 0.996 & 80.6 & 3.8 & 120 \\
+ & \textbf{All} & & \textbf{40} & 71.46 & 64.73 & 70.50 & \textbf{15.86} & \textbf{5.13} & $-$0.09 & 81.53 & 0.992 & 0.996 & 48.6 & 5.6 & 311 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{The \texttt{MDG-b} family.} Here the paper keeps on average 58\,\% (high) and 68\,\% (low) of its
+own deterministic value, against 89--95\,\% in the other groups; we keep 93 and 101\,\%. A ratio above
+100\,\% means that the deterministic column is not optimal: in 9 runs at the low level, 8 of them in
+\texttt{MDG-b}, our $f$ exceeds it with nodes that also cover $B$ nominally. A plausible reason for the large gap is that
+random distances violate the triangle inequality, so being far from one node says nothing about the others and good
+subsets are found only by trying many. We have not checked it: the paper does not report how many
+solutions it generates, and E2 has no \texttt{MDG-b} instance.
+
+\textbf{The price of reliability.} Our solutions carry on average 12.5\,\% more nominal capacity than $B$ at the high
+level and 5.6\,\% at the low one. In the \texttt{GKD} groups the excess falls as $n$ grows, from 19.6 to 9.2\,\%
+and from 8.1 to 3.7\,\%: with 80 nodes or more, individual failures offset each other. Overall, the
+method does not avoid non-static nodes: they are on average 46 and 49\,\% of each solution, although only
+39.6\,\% in \texttt{GKD-b} with $n=50$ at the high level. The white box ends within
+$1.8\cdot10^{-4}$ of every true $p_i$, an easy task with four coefficients and at least $4.67\cdot10^8$
+pooled draws per run.
+
+\begin{table}[!htb]
+\centering
+\caption{E2: solutions per second, speed-up and final value, high level, one run per case. \emph{Change}:
+value against the baseline, the same code uncompiled on one thread.}
+\label{tab:speed}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrrrrrrrr@{}}
+\toprule
+ & \multicolumn{4}{c}{\texttt{GKD-b\_11} ($n=50$, 60\,s)} & \multicolumn{4}{c}{\texttt{GKD-b\_41} ($n=150$, 60\,s)} & \multicolumn{4}{c}{\texttt{GKD-c\_01} ($n=500$, 180\,s)} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}\cmidrule(l){10-13}
+Configuration & Sol./s & Speed-up & Value & Change & Sol./s & Speed-up & Value & Change & Sol./s & Speed-up & Value & Change \\
+\midrule
+Python, 1 thread & 13.5 & 1.0 & 136.16 & --- & 3.4 & 1.0 & 154.85 & --- & 0.73 & 1.0 & 8.79 & --- \\
+Python, 12 threads & 79.0 & 5.8 & 136.30 & $+0.10\,\%$ & 21.4 & 6.2 & 156.04 & $+0.77\,\%$ & 4.65 & 6.3 & 8.78 & $-0.10\,\%$ \\
+Numba, 1 thread & 1\,362.8 & 100.7 & 136.30 & $+0.10\,\%$ & 383.2 & 111.2 & 156.89 & $+1.32\,\%$ & 80.72 & 109.8 & 8.96 & $+1.97\,\%$ \\
+Numba, 12 threads & 9\,283.3 & 685.7 & 135.75 & $-0.30\,\%$ & 2\,998.7 & 870.6 & 158.01 & $+2.04\,\%$ & 723.14 & 984.1 & 8.99 & $+2.27\,\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Speed.} On one thread, Numba multiplies the solutions per second by 101--111. The 12 threads multiply them
+by 5.8--6.3 in Python and 6.8--9.0 with Numba, and both together by 686--984. The baseline is our own code, not the authors'; it loops over arrays element by element, which is slow without compiling; we have not compared it with vectorised NumPy.
+
+\textbf{More solutions, similar value.} Even so, the final value hardly changes (Table~\ref{tab:speed}). In \texttt{GKD-b\_11} the four runs return the same $f=136.3$, and
+the fastest one found its solution in the first 0.1\,s, which suggests that there is little left to improve.
+Another possible cause, which we have not tested, is that 100 scenarios are too few to choose the elite: the more solutions are
+examined, the more of them enter by luck and displace reliable ones. The finalists do not settle it: from the
+slowest to the fastest configuration the tenth falls from 133.71 to 124.47 in \texttt{GKD-b\_11}, as this
+idea predicts, but rises from 152.10 to 154.45 in \texttt{GKD-b\_41} and from 8.57 to 8.87 in
+\texttt{GKD-c\_01}.
+
+\section{Conclusions}
+
+On the 40 instances of Ghorbani et al.\ our parallel sim-learnheuristic gives values about 5\,\%
+above theirs in the median, with more computation and other data, so the gap cannot be credited to any
+single change. Numba and 12 threads generate 686--984 times more solutions per second, but the value improves by
+2.3\,\% at most: in the three instances tested, speed alone hardly pays. The next steps are several seeds per
+instance, a run without learning to isolate its contribution, and a test of whether more scenarios in the short
+simulation help.
+
+\begin{thebibliography}{9}
+\footnotesize\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+\bibitem{ghorbani2024} E.~Ghorbani, J.~F. Gomez, J.~Panadero and A.~A. Juan. A sim-learnheuristic algorithm
+for solving a capacitated dispersion problem under stochastic and non-static conditions. \emph{AIMS
+Math.}, 9(9):24247--24270, 2024. Code: \url{https://github.com/Elnazghorbani/Sim-learnheuristic_CDP}
+\bibitem{rosenkrantz2000} D.~J. Rosenkrantz, G.~K. Tayi and S.~Ravi. Facility dispersion problems under
+capacity and cost constraints. \emph{J.\ Comb.\ Optim.}, 4:7--33, 2000.
+\bibitem{marti2010} R.~Martí, M.~Gallego and A.~Duarte. A branch and bound algorithm for the maximum
+diversity problem. \emph{Eur.\ J.\ Oper.\ Res.}, 200:36--44, 2010.
+\bibitem{duarte2007} A.~Duarte and R.~Martí. Tabu search and GRASP for the maximum diversity problem.
+\emph{Eur.\ J.\ Oper.\ Res.}, 178:71--84, 2007.
+\bibitem{grasas2017} A.~Grasas, A.~A. Juan, J.~Faulin, J.~de Armas and H.~Ramalhinho. Biased
+randomization of heuristics using skewed probability distributions: a survey and some applications.
+\emph{Comput.\ Ind.\ Eng.}, 110:216--228, 2017.
+\end{thebibliography}
+
+\end{document}
