@@ -1,0 +1,311 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}
+\usepackage[left=2cm,right=2cm,top=1.6cm,bottom=1.6cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{array}
+\usepackage{microtype}
+\usepackage[font=small,labelfont=bf,skip=4pt]{caption}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage[hidelinks]{hyperref}
+
+\titlespacing*{\section}{0pt}{6pt plus 2pt minus 1pt}{3pt}
+\titlespacing*{\subsection}{0pt}{5pt plus 1pt minus 1pt}{2pt}
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{0.6em}{}
+\setlist[itemize]{topsep=2pt,itemsep=1pt,parsep=0pt,leftmargin=1.2em}
+\setlist[enumerate]{topsep=2pt,itemsep=1pt,parsep=0pt,leftmargin=1.4em}
+\setlength{\abovedisplayskip}{4pt}
+\setlength{\belowdisplayskip}{4pt}
+\setlength{\textfloatsep}{8pt}
+\renewcommand{\arraystretch}{1.05}
+\linespread{0.97}\selectfont
+
+\lstset{basicstyle=\ttfamily\scriptsize, columns=fullflexible, keepspaces=true,
+        breaklines=true, frame=lines, numbers=left, numberstyle=\tiny\color{gray},
+        commentstyle=\color{gray}, stringstyle=\color{teal!70!black},
+        keywordstyle=\bfseries, showstringspaces=false, upquote=true}
+
+\title{\vspace{-1.2cm}\bfseries A Biased-Randomised Transformer for the\\
+Team Orienteering Problem: Sampling by Probability or by Rank}
+\author{Heuristic Algorithms in Transport and Finance --- Master's course assignment \\
+    Javier Salvatierra \\
+    Jesús Inurria
+}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+\vspace{-0.8cm}
+
+\begin{abstract}
+\noindent\small
+In the Team Orienteering Problem (TOP), $m$ vehicles with a limited route length collect as much prize as
+possible. Juan et al.\ (2026) solve it with a Transformer that ranks the next moves and report that
+sampling by rank with a geometric distribution (BR-Geo) beats sampling the probabilities of the network
+(BR-Native). We train our own network in PyTorch, 51 epochs in 6.8\,h, and test both on three
+instances of Chao et al.\ with 19, 31 and 64 nodes. The order is reversed: the mean gap to the best-known
+solutions is $2.82\,\%$ for BR-Native, $5.67\,\%$ for BR-Geo with $\beta=0.5$, and $7.06\,\%$ both for
+$\beta=0.3$ and for the greedy solution. The largest instance makes almost all the difference, and with three instances
+and one training run no general claim is possible.
+\end{abstract}
+
+\section{Introduction}
+
+A fleet of $m$ vehicles leaves a depot to visit customers that each pay a prize, and every vehicle must
+reach a final depot before exhausting its range. Not every customer can be visited: one decides which
+customers to serve, with which vehicle and in which order, maximising the total prize. This is the Team
+Orienteering Problem (TOP) of Chao et al.~\cite{chao1996}, which is NP-hard. Heuristics usually rank
+the possible moves by a hand-written rule, such as a savings formula.
+
+Juan et al.~\cite{juan2026} replace that rule by a \emph{Transformer}, a neural network that has learnt
+from many random maps which move is promising. Followed greedily, it gives a single
+solution. \emph{Biased randomisation} turns it into a generator of many: each move is drawn at random, with the
+best ones favoured, and the best solution is kept. Among other rules, they draw
+with the probabilities of the network (\emph{BR-Native}) or with a geometric distribution over its ranking
+(\emph{BR-Geo}), and find BR-Geo better on the TOP. We repeat the comparison of these two with our own network, only for the
+deterministic TOP and not for their knapsack problem.
+
+The test data are three instances of Chao et al.~\cite{chao1996}, all with three vehicles. An instance
+named \texttt{p5.3.n} belongs to set~5 and has $m=3$; the letter orders the length limit $D_{\max}$. We
+take a small one (\texttt{p2.3.k}, 19 nodes with prize), a medium one (\texttt{p3.3.j}, 31) and a large
+one (\texttt{p5.3.n}, 64). Each file gives $m$, $D_{\max}$ and the coordinates and prize of every node; the references
+are the best-known solutions (BKS) published by
+Dang et al.~\cite{dang2013}: 200, 380 and 755. Below we state the model, describe the network and
+the ways of decoding it, and compare our results with those of the paper.
+
+\section{The model}
+\label{sec:model}
+
+Node $0$ is the start depot, $1,\dots,n$ are the nodes with prize and $n+1$ is the end depot. Node $i$ pays
+$p_i>0$, and $d_{ij}$ is the Euclidean distance, not rounded. A solution is a set of $m$ routes
+$r_k=(i_1,\dots,i_{q_k})$, possibly empty, travelled as $0\to r_k\to n+1$ with length
+$L(r_k)=d_{0i_1}+\dots+d_{i_{q_k},n+1}$ ($d_{0,n+1}$ if empty):
+\begin{equation}
+\max\ \sum_{k=1}^{m}\sum_{i\in r_k}p_i
+\qquad\text{s.t.}\qquad
+r_k\cap r_l=\emptyset\ (k\neq l),\qquad
+L(r_k)\le D_{\max}\quad (k=1,\dots,m),
+\label{eq:model}
+\end{equation}
+where no route repeats a node. The objective adds the prizes of the visited nodes, the first
+constraint pays each node at most once and the second limits the length of every route.
+
+The routes are built one after another, one move at a time. A vehicle at node $c$ with distance
+$\ell$ left may go to an unvisited node $j$ only if it can still finish afterwards,
+$d_{cj}+d_{j,n+1}\le\ell$; or it may go to the end depot, which closes the route and starts the next one.
+This \emph{feasibility mask} has two consequences. Closing is always possible, so every sequence of allowed moves
+is a feasible solution. And by the triangle inequality a node
+that is out of reach stays so for the rest of the route, so distance wasted by a bad move cannot be
+recovered. At the first move the mask leaves 12 of the 19 nodes of \texttt{p2.3.k}, 25 of the 31 of
+\texttt{p3.3.j} and all 64 of \texttt{p5.3.n}.
+
+\section{The biased-randomised Transformer}
+\label{sec:method}
+
+\textbf{Network.} The \emph{encoder} runs once per map. Depots, nodes (coordinates and prize) and vehicles
+(described by both depots and $D_{\max}$)
+are projected to vectors of size 128, and three layers of \emph{attention}, in which every element looks at all the others, make each vector
+describe the element in its surroundings (each layer also has a feed-forward block, skip connections and batch
+normalisation). The \emph{decoder} runs
+at every move. It builds a query from the state (mean of the encodings, current node, end depot, current
+vehicle, distance left and fraction of vehicles left), attends to the allowed moves to obtain a vector $q$, and
+scores each one as $u_j=10\tanh(q^\top k_j/\sqrt{128})$, with $k_j$ a learnt projection of its encoding.
+A softmax over the allowed moves gives the probabilities $p_\theta$, where $\theta$ are the weights.
+
+\textbf{Training.} No solved instances are needed. With \emph{REINFORCE}, the network samples a solution $\pi$ for a random map
+$s$ and its weights descend the gradient of the loss $\mathcal L$,
+\[
+\nabla\mathcal L=-\,\mathbb E\big[(Z(\pi)-b(s))\,\nabla\log p_\theta(\pi\,|\,s)\big],
+\]
+so the moves of a solution whose prize $Z(\pi)$ exceeds the \emph{baseline} $b(s)$ become more probable, and the others less.
+The baseline is the prize of the greedy solution of a frozen copy of the network~\cite{kool2019}, which
+is replaced at the end of an epoch if the current network is better on 9975 separate maps (one-sided paired
+$t$-test at $5\,\%$). In the first epoch it is a moving average of the prizes.
+
+\textbf{Decoding.} The trained network is used in three ways~\cite{juan2026}:
+\begin{itemize}
+\item \textbf{Greedy.} The most probable move is always taken, which gives one solution.
+\item \textbf{BR-Native.} The move is drawn with the probabilities $p_\theta$.
+\item \textbf{BR-Geo.} The $F$ allowed moves, closing the route included, are sorted by decreasing
+probability and the one in position $i$ is taken with
+\begin{equation}
+P(i)=\frac{\beta(1-\beta)^{i-1}}{1-(1-\beta)^{F}},\qquad i=1,\dots,F.
+\label{eq:geo}
+\end{equation}
+\end{itemize}
+BR-Native and BR-Geo build $R=512$ solutions in parallel, one of them greedy, and return the best, so they are
+never worse than greedy. BR-Native keeps the confidence of the
+network: a
+move with probability 1 is always taken. BR-Geo keeps only the order: the second move is
+drawn about $\beta(1-\beta)$ of the time, 21\,\% for $\beta=0.3$ and 25\,\% for $\beta=0.5$, whether it is
+nearly as good as the first or hopeless. Juan et al.\ defend this as an advantage: their network often gives
+more than 0.9 to one move, so BR-Native would mostly repeat the greedy solution.
+
+\section{Implementation}
+\label{sec:impl}
+
+The code is written in Python~3.14 with PyTorch 2.16: \texttt{instances.py} holds the maps,
+\texttt{env.py} the mask and the moves,
+\texttt{model.py} the network (726\,272 weights), \texttt{decoding.py} the three strategies,
+\texttt{train.py} and \texttt{evaluate.py} the experiments, and \texttt{brtaop.ipynb} an explained version. 
+
+\textbf{Training.} From Guerrero et al.~\cite{guerrero2025}, whose network Juan et al.\ use, we take the
+random maps (18--36 nodes, 2--4 vehicles, coordinates and prizes uniform in $[0,1]$, $D_{\max}$ equal to
+the distance between depots plus $0.5+1.5\,U(0,1)$), the Adam optimiser and the epoch of 2700 steps with 256 maps each. The values they do not give come
+from Kool et al.~\cite{kool2019}: vectors of 128, 3 layers, 8 attention heads, feed-forward layers of 512,
+learning rate $10^{-4}$ and a factor of 0.8 in the moving average. We limit the norm of the gradient to 1. Training stops after 10 epochs without a better greedy prize on 9975 other validation maps, or
+at 100 epochs, a limit set for cost. The network of the best epoch is the one tested.
+
+\textbf{Departures from the paper.} (i)~The decoder is that of Kool et al., simpler than Guerrero's, which
+recomputes the attention at every move and also attends to the context of the previous move; since the vehicle encodings
+are identical, we add the fraction of vehicles left. (ii)~In half of the training maps both depots coincide,
+because in our test instances they are very close. (iii)~The learning rate is constant, since the values of Guerrero's two-phase
+schedule are not published, and we validate on 9975 maps instead of 110\,000. (iv)~We test
+three Chao instances against the BKS, instead of 16 synthetic ones against the optimum, and with two depots; the paper
+states the closed TOP, although its Eq.~22 uses two. (v)~We test three of their six strategies and leave out temperature, top-$k$
+and top-$p$ sampling; in the paper, temperature is level with BR-Geo ($1.60$ against $1.65\,\%$). Of their values of $\beta$
+($0.2$, $0.5$ and $0.7$) we keep $0.5$, the one they report, and add $0.3$, the value of our previous assignments. (vi)~In~\eqref{eq:geo} a $\beta$ close to 1 is close to greedy, as the text of the paper says; its
+Eq.~7, $(1-\beta)\beta^{i-1}$, does the opposite. Both agree for $\beta=0.5$, but our $0.3$ would be $0.7$ there.
+
+\textbf{Protocol.} None of the three instances is used in training. To match the training range, coordinates are shifted to start at zero, coordinates and
+$D_{\max}$ are divided by the longer side of the map, and prizes by the largest one; every solution is then verified
+on the original data. Greedy is run once and the rest
+10 times (seeds 2026--2035), with the same weights. Times cover one complete run (512 solutions, except for greedy), after a warm-up call, on 4 threads of an AMD Ryzen 5
+5500U laptop under Windows 11, without GPU.
+
+\section{Computational results}
+\label{sec:res}
+
+Table~\ref{tab:results} compares the strategies, with $\text{gap}=100\,(\text{BKS}-\bar Z)/\text{BKS}$ and
+$\bar Z$ the mean prize over the runs. Figure~\ref{fig:main} shows the training and the best solution of \texttt{p5.3.n}.
+
+\begin{table}[!htb]
+\centering
+\caption{Mean prize (best run in brackets) and gap of the mean to the BKS. Greedy: one run; the rest: 10
+runs with $R=512$. \emph{PJS} and \emph{PJS+LS}: savings heuristic of our TOP
+assignment, deterministic (best of 21 parameter values) and randomised with local search (best of many runs). \emph{Paper}: mean gap to the optimum in Table~2 of~\cite{juan2026}, over
+16 other instances. In bold, the lowest gap of the row.}
+\label{tab:results}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrrrrrrrrr@{}}
+\toprule
+ & & & & \multicolumn{2}{c}{Greedy} & \multicolumn{2}{c}{BR-Native} & \multicolumn{2}{c}{BR-Geo, $\beta=0.3$}
+ & \multicolumn{2}{c}{BR-Geo, $\beta=0.5$} & & \\
+\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}\cmidrule(lr){11-12}
+Instance & $n$ & $D_{\max}$ & BKS & Prize & Gap (\%) & Prize & Gap (\%) & Prize & Gap (\%) & Prize & Gap (\%) & PJS & PJS+LS \\
+\midrule
+\texttt{p2.3.k} & 19 & 15.0 & 200 & 200 & 0.00 & 200.0 (200) & 0.00 & 200.0 (200) & 0.00 & 200.0 (200) & 0.00 & 200 & 200 \\
+\texttt{p3.3.j} & 31 & 20.0 & 380 & 370 & 2.63 & 372.0 (380) & \textbf{2.11} & 370.0 (370) & 2.63 & 371.0 (380) & 2.37 & 380 & 380 \\
+\texttt{p5.3.n} & 64 & 23.3 & 755 & 615 & 18.54 & 707.0 (715) & \textbf{6.36} & 615.0 (615) & 18.54 & 644.5 (680) & 14.64 & 645 & 745 \\
+\midrule
+\textbf{Mean} & & & & & 7.06 & & \textbf{2.82} & & 7.06 & & 5.67 & & \\
+\emph{Paper} & & & & & 4.51 & & 3.23 & & --- & & \textbf{1.65} & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htb]
+\centering
+\graphicspath{{../results/figures/}}
+\includegraphics[height=5.6cm]{learning_curve.png}\hfill
+\includegraphics[height=5.6cm]{routes_p5.3.n.png}
+\caption{Left: mean prize per map and epoch, greedy on the validation set (blue) and sampled in training
+(orange). Right: best solution found for \texttt{p5.3.n}, by BR-Native; the area of a node grows with its
+prize, and grey nodes are not visited.}
+\label{fig:main}
+\end{figure}
+
+\textbf{Training.} The run stopped by itself after 51 epochs, 6.8\,h on an
+NVIDIA T4 GPU of Google Colab, with its preinstalled PyTorch. The validation prize (node prizes in $[0,1]$) rose from 7.96
+to 8.51 in the first four epochs and to its maximum, 8.68, at epoch 41.
+
+\textbf{BR-Native vs.\ BR-Geo.} The order of the paper is reversed: BR-Native has the lowest mean gap, $2.82\,\%$, against
+$5.67\,\%$ for BR-Geo with $\beta=0.5$ and $7.06\,\%$ with $\beta=0.3$, the same as greedy. In \texttt{p2.3.k} the prizes of the 12 reachable nodes add up
+to 200, so the BKS is optimal, and every method visits them all. In \texttt{p3.3.j} BR-Native reaches the BKS in 2 of its
+10 runs, BR-Geo in 1 with $\beta=0.5$ and in none with $\beta=0.3$. The difference is made in \texttt{p5.3.n}, where the
+worst run of BR-Native (700) beats the best one of BR-Geo (680), and BR-Geo with $\beta=0.3$ returns the greedy
+615 in all 10 runs.
+
+\begin{table}[!t]
+\centering
+\caption{Solutions sampled for \texttt{p5.3.n}: 511 per run, without the greedy one, in 10 runs. A decision is
+a move with more than one option.}
+\label{tab:diag}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & Mean & Best & Better than & Nodes & Decisions: most & Decisions: closes \\
+Method & prize & prize & greedy (of 5110) & visited & probable move (\%) & the route (\%) \\
+\midrule
+Greedy (one solution) & 615.0 & 615 & --- & 25.0 & 100.0 & 0.0 \\
+BR-Native & 613.1 & 715 & 2196 & 25.0 & 84.5 & 0.0 \\
+BR-Geo, $\beta=0.3$ & 423.9 & 595 & 0 & 18.1 & 33.3 & 6.4 \\
+BR-Geo, $\beta=0.5$ & 503.2 & 680 & 33 & 20.6 & 51.7 & 5.1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Why BR-Geo lags behind on \texttt{p5.3.n}.} After seeing these results we replayed the same runs and looked at every sampled
+solution (Table~\ref{tab:diag}). The average BR-Native solution is almost as good as
+the greedy one, and 2196 of 5110 beat it; with BR-Geo
+only 33 do for $\beta=0.5$ and none for $\beta=0.3$. BR-Geo leaves the most probable move in 48 and
+67\,\% of its decisions, and in 5--6\,\% of them it closes a route while nodes are still within
+reach, so it visits 18--21 nodes instead of 25. Our hypothesis, which we have not tested, is that these deviations accumulate: a solution takes about 28 moves and, as Section~\ref{sec:model} shows, wasted distance is not
+recovered. BR-Native, by construction, deviates mainly where the
+network hesitates. That the instance has
+almost twice as many nodes as the largest training map may make it worse.
+
+\textbf{Comparison with the paper.} Only the order can be compared, since instances, reference and network are
+different. Our network is also confident: the top probability exceeds 0.9 in 73, 65 and
+61\,\% of the greedy moves of the three instances (forced ones included). Yet BR-Native leaves the most probable move in $15.5\,\%$ of its decisions on \texttt{p5.3.n}, enough to improve on greedy. The paper also reports similar results for other values of $\beta$, whereas here $0.3$ is worse than $0.5$. Its results are not uniform either: in its Table~2, BR-Geo wins in six instances, BR-Native
+in two and they tie in eight, and those two (\texttt{P12} and \texttt{P13}) have the largest optimal prizes of the 16.
+Other possible causes, also untested, are our simpler decoder and the grid
+layout of \texttt{p5.3.n}, unlike the training maps.
+
+\textbf{Against a classical heuristic.} The savings heuristic of our TOP assignment, after Panadero et
+al.~\cite{panadero2021}, already reaches the BKS of \texttt{p2.3.k} and \texttt{p3.3.j} without any randomness. In
+\texttt{p5.3.n} the best BR-Native run (715) beats its deterministic version (645), but not the randomised one with local search
+(745), a phase that the Transformer lacks.
+
+\textbf{Time.} A greedy solution takes 0.02--0.05\,s and the best of 512 takes 0.07--0.23\,s, 3.3--5.1 times
+as long, because the map is encoded once and the solutions advance together. The 0.08\,s of the paper, on an RTX 4060 GPU, is not comparable.
+
+\section{Conclusions}
+
+A Transformer trained on random maps works as a constructive heuristic, and sampling can improve it at a cost of
+tenths of a second. In our three instances it pays to trust the probabilities of the network
+(BR-Native, $2.82\,\%$) rather than only its ranking (BR-Geo, $5.67$ and $7.06\,\%$), the opposite of what
+Juan et al.\ report. The evidence is thin: one training run, one instance that decides the result, larger than the training
+maps, and, in the two larger instances, a BKS that need not be optimal. The next steps need no new
+training: more Chao instances of each size, larger values of $\beta$, and a local search on the best solution.
+
+\begin{thebibliography}{9}
+\footnotesize\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+\bibitem{juan2026} A.~A. Juan, A.~Guerrero, M.~Escoto, J.~Panadero, A.~Garcia-Sanchez and M.~G.~C. Resende. On
+the use of biased-randomized transformers as data-driven heuristics for agile optimization.
+\emph{Information}, 17(5):504, 2026.
+\bibitem{chao1996} I.-M. Chao, B.~L. Golden and E.~A. Wasil. The team orienteering problem.
+\emph{Eur.\ J.\ Oper.\ Res.}, 88(3):464--474, 1996.
+\bibitem{guerrero2025} A.~Guerrero, M.~Escoto, M.~Ammouriova, Y.~Men and A.~A. Juan. Using transformers and
+reinforcement learning for the team orienteering problem under dynamic conditions. \emph{Mathematics},
+13(14):2313, 2025.
+\bibitem{kool2019} W.~Kool, H.~van Hoof and M.~Welling. Attention, learn to solve routing problems! In
+\emph{Proc.\ ICLR 2019}, New Orleans, 2019.
+\bibitem{panadero2021} J.~Panadero, M.~Ammouriova, A.~A. Juan, A.~Agustin, M.~Nogal and C.~Serrat.
+Combining parallel computing and biased randomization for solving the team orienteering problem in
+real-time. \emph{Appl.\ Sci.}, 11(24):12092, 2021.
+\bibitem{dang2013} D.-C. Dang, R.-N. Guibadj and A.~Moukrim. An effective PSO-inspired algorithm for the
+team orienteering problem. \emph{Eur.\ J.\ Oper.\ Res.}, 229(2):332--344, 2013.
+\end{thebibliography}
+
+\end{document}

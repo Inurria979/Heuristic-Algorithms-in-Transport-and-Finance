@@ -1,0 +1,17 @@
+[project]
+name = "brtaop"
+version = "0.1.0"
+description = "Biased-randomized Transformer for the deterministic Team Orienteering Problem"
+requires-python = ">=3.14"
+dependencies = [
+    "matplotlib>=3.11.2",
+    "numpy>=2.5",
+    "scipy>=1.18",
+    "torch>=2.16.0",
+]
+
+[dependency-groups]
+dev = [
+    "ipykernel>=7.4.0",
+    "pandas>=3.1.2",
+]

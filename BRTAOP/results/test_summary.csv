@@ -1,0 +1,17 @@
+instance,method,beta,runs,mean_prize,best_prize,worst_prize,gap,seconds,greedy_confident_steps_pct,bks,top_deterministic,top_best_ls,device
+p2.3.k,greedy,,1,200.0,200.0,200.0,0.0,0.022,73.33333333333333,200.0,200.0,200.0,"CPU AMD64 Family 23 Model 104 Stepping 1, AuthenticAMD, 4 threads"
+p2.3.k,native,,10,200.0,200.0,200.0,0.0,0.0718,,200.0,200.0,200.0,"CPU AMD64 Family 23 Model 104 Stepping 1, AuthenticAMD, 4 threads"
+p2.3.k,geo,0.3,10,200.0,200.0,200.0,0.0,0.0845,,200.0,200.0,200.0,"CPU AMD64 Family 23 Model 104 Stepping 1, AuthenticAMD, 4 threads"
+p2.3.k,geo,0.5,10,200.0,200.0,200.0,0.0,0.0826,,200.0,200.0,200.0,"CPU AMD64 Family 23 Model 104 Stepping 1, AuthenticAMD, 4 threads"
+p3.3.j,greedy,,1,370.0,370.0,370.0,2.6315789473684212,0.0307,65.0,380.0,380.0,380.0,"CPU AMD64 Family 23 Model 104 Stepping 1, AuthenticAMD, 4 threads"
+p3.3.j,native,,10,372.0,380.0,370.0,2.1052631578947367,0.1113,,380.0,380.0,380.0,"CPU AMD64 Family 23 Model 104 Stepping 1, AuthenticAMD, 4 threads"
+p3.3.j,geo,0.3,10,370.0,370.0,370.0,2.6315789473684212,0.1328,,380.0,380.0,380.0,"CPU AMD64 Family 23 Model 104 Stepping 1, AuthenticAMD, 4 threads"
+p3.3.j,geo,0.5,10,371.0,380.0,370.0,2.3684210526315788,0.1349,,380.0,380.0,380.0,"CPU AMD64 Family 23 Model 104 Stepping 1, AuthenticAMD, 4 threads"
+p5.3.n,greedy,,1,615.0,615.0,615.0,18.543046357615893,0.0453,60.71428571428571,755.0,645.0,745.0,"CPU AMD64 Family 23 Model 104 Stepping 1, AuthenticAMD, 4 threads"
+p5.3.n,native,,10,707.0,715.0,700.0,6.357615894039735,0.2138,,755.0,645.0,745.0,"CPU AMD64 Family 23 Model 104 Stepping 1, AuthenticAMD, 4 threads"
+p5.3.n,geo,0.3,10,615.0,615.0,615.0,18.543046357615893,0.2176,,755.0,645.0,745.0,"CPU AMD64 Family 23 Model 104 Stepping 1, AuthenticAMD, 4 threads"
+p5.3.n,geo,0.5,10,644.5,680.0,620.0,14.635761589403973,0.2302,,755.0,645.0,745.0,"CPU AMD64 Family 23 Model 104 Stepping 1, AuthenticAMD, 4 threads"
+all,greedy,,,,,,7.058208434994771,,,,,,
+all,native,,,,,,2.8209596839781574,,,,,,
+all,geo,0.3,,,,,7.058208434994771,,,,,,
+all,geo,0.5,,,,,5.668060880678517,,,,,,
