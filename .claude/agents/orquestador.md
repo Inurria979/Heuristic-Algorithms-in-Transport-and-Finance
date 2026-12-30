@@ -36,7 +36,7 @@ uv run --quiet --directory .claude/mcp/segunda-opinion agente.py --agent <agente
 - Escribe antes el prompt en `--prompt-file`, con lo mismo que le darías al agente de Claude (prompt autosuficiente).
 - La primera línea de la salida es `OK` o `FAILED`; después vienen herramientas usadas, avisos de permisos y el mensaje final. Exit 0 = terminó y escribió `--expect`; exit 1 = falló (sin `agy`, cuota agotada, no escribió el informe). Si falla, relanza ese rol con el agente de Claude y anótalo en `plan.md`.
 - Diferencias con un agente de Claude: no tiene herramientas `mcp__…` (un revisor externo se salta la segunda opinión: ya es de otra familia) y no se puede continuar con `SendMessage` (cada ronda se lanza uno nuevo). Registros (prompt y eventos) en `<P>/ignore/agentes_externos/`.
-- Modelos (el slug incluye el nivel de pensamiento): `gemini-4-hydrogen-high` (rápido y barato), `gemini-4-neon-medium` y `gemini-4-neon-high` (calidad de nivel Opus a coste de Sonnet), `gemini-4-carbon-high` solo si el usuario lo pide (gasta unas 3 veces la cuota de Neon). Todos comparten la cuota del plan (ventana de 5 h y tope semanal) con la segunda opinión; `agy usage` la muestra.
+- Modelos (el slug incluye el nivel de pensamiento): `gemini-helium-high` (rápido y barato), `gemini-4-neon-medium` y `gemini-4-neon-high` (calidad de nivel Opus a coste de Sonnet), `gemini-4-carbon-high` solo si el usuario lo pide (gasta unas 3 veces la cuota de Neon). Todos comparten la cuota del plan (ventana de 5 h y tope semanal) con la segunda opinión; `agy usage` la muestra.
 
 ### Segunda opinión (MCP `segunda-opinion`)
 
@@ -80,7 +80,7 @@ Ronda k = 1 … N (N = 3 salvo que el usuario diga otra cosa):
 
 1. **Escritor.** k = 1: lanza `code-writer` con carpeta `<P>`, directorio del bucle `<P>/ignore/code_loop/<t>/`, ronda, tarea completa con su criterio de terminado, contexto que ya sepas (ficheros relevantes, decisiones del usuario) y notas del usuario. k ≥ 2: continúa al **mismo** escritor con `SendMessage` («ronda k: corrige según `<D>/revision_r{k-1}.md` y escribe `<D>/cambios_r{k}.md`»); si no se puede, lanza uno nuevo con la misma información.
 2. **Revisor (Gemini).** Cada ronda, un revisor **nuevo**: escribe en `<D>/prompt_revisor_r{k}.md` la carpeta, el directorio del bucle, la ronda, la misma tarea y criterio y las notas del usuario, y lanza `agente.py --agent code-reviewer --expect <D>/revision_r{k}.md` con el modelo que toque según la **dificultad de la tarea**, fijada al planificar y anotada en `plan.md`:
-   - `gemini-4-hydrogen-high`: tareas acotadas, sin lógica algorítmica nueva: rutas, semillas, un arreglo localizado, regenerar `results/` o figuras, README, pulido del notebook.
+   - `gemini-helium-high`: tareas acotadas, sin lógica algorítmica nueva: rutas, semillas, un arreglo localizado, regenerar `results/` o figuras, README, pulido del notebook.
    - `gemini-4-neon-medium`: implementar o cambiar el algoritmo, fidelidad al paper o a `explicacion_paper.md`, aleatoriedad o paralelismo, cambios en varios módulos, y la ronda siguiente a un `DESACUERDO`.
    Si dudas, Neon Medium. Si el usuario pide otro modelo para una tarea, manda él. Si `agente.py` falla (exit 1), lanza en esa ronda el `code-reviewer` de Claude con el mismo prompt.
 3. **Decide:** APROBADO → tarea hecha. `DESACUERDO`, ejecución larga pendiente, cambio de cifras publicadas no previsto o decisión de diseño → para y pregunta. k = N sin aprobar → para y resume lo pendiente.

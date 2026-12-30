@@ -3,7 +3,7 @@
 The orchestrator launches it with Bash (in the background) instead of the Agent tool:
 
   uv run --quiet --directory .claude/mcp/segunda-opinion agente.py --agent code-reviewer \
-      --model gemini-4-hydrogen-high --project GRASP --prompt-file GRASP/ignore/code_loop/t/prompt_revisor_r1.md \
+      --model gemini-helium-high --project GRASP --prompt-file GRASP/ignore/code_loop/t/prompt_revisor_r1.md \
       --expect GRASP/ignore/code_loop/t/revision_r1.md
 
 The agent's instructions (body of .claude/agents/<agent>.md), the repo rules (CLAUDE.md) and the task are
@@ -76,7 +76,7 @@ def main():
     """Parse arguments, run the agent and print a short report."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--agent", required=True, help="name of a file in .claude/agents/ (without .md)")
-    ap.add_argument("--model", required=True, help="agy model slug, e.g. gemini-4-hydrogen-high, gemini-4-neon-medium")
+    ap.add_argument("--model", required=True, help="agy model slug, e.g. gemini-helium-high, gemini-4-neon-medium")
     ap.add_argument("--project", required=True, help="project folder (logs go to <project>/ignore/agentes_externos/)")
     src = ap.add_mutually_exclusive_group(required=True)
     src.add_argument("--prompt", help="task text")
