@@ -1,7 +1,7 @@
 # Scratchpad del repositorio — traspaso entre sesiones
 
 Notas internas, en español, para que otra sesión (de Claude o de un compañero) siga desde
-aquí. Última actualización: **28-12-2026**. Las notas de un solo proyecto van en su propio
+aquí. Última actualización: **30-12-2026**. Las notas de un solo proyecto van en su propio
 `docs/` (p. ej. [`TOP/docs/scratchpad.md`](TOP/docs/scratchpad.md)); aquí va lo que afecta a
 varios proyectos o al repositorio entero.
 
@@ -382,6 +382,17 @@ lo de «solo planes gratuitos» del §6 para Gemini; las API gratuitas quedan de
 
 - **`2E-VRP/` y `RCPSP/`** (subidos por Javier): código y artículo terminados, sin presentación porque no es necesaria.
   Añadidos a `README.md` y `CLAUDE.md`. Sus `analysis.ipynb` escriben `figure1.pdf` en `docs/`, no en `results/figures/`.
-- **`simExact/`:** en curso. Solo tiene las transparencias en `docs/`; faltan la especificación, el entorno de uv, el código,
-  el README y el artículo. Tampoco necesita presentación.
+- **`simExact/`:** VRPSD con sim-exact, hecho el 30-12-2026 sin `/orquestar`. No necesita presentación.
+  - Decisiones del usuario: solver libre (HiGHS; OSQP no admite enteros), 8 de 16 instancias, SAA citado de los autores, comparación
+    con simheurísticas solo metodológica, sin barrido de δ, máximo 6 h de cálculo. Detalle en `simExact/docs/notas_paper.md`.
+  - Resultado: mejora media 1,57 % sobre δ = 0 (14 de 24 casos, máximo 6,15 %); 58 de 66 MILP demostrados; 19 de 24 costes a
+    menos del 0,5 % de los del sim-exact de los autores.
+  - `results/milp.csv` hace de caché: `simexact.py` tarda ~1 s con él y ~55 min sin él. El cuaderno se genera con `ignore/build_nb.py`.
+  - Artículo de 3 páginas APROBADO por Claude en r3 (r1 Gemini, r2 Claude); después se aplicaron sus menores de redacción.
 - **BRTAOP:** el artículo especifica ya en el resumen, en §4 y en §5 que la red se entrenó en Google Colab.
+
+## 13. verifTOP: artículo (30-12-2026)
+
+- Artículo de 3 páginas en `verifTOP/docs/`, APROBADO por Claude en r4, sobre el reparto del trabajo entre persona, IA y verificador.
+  Detalle en `verifTOP/docs/scratchpad.md`, sección 7.
+- Corregido en la documentación de verifTOP: las tres especificaciones sí las revisó el usuario; el resto del código no lo ha leído nadie.

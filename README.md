@@ -23,10 +23,10 @@ project, and `DTOP/`, which has the same layout but no code.
 | [`BRTAOP/`](BRTAOP/) | **Team Orienteering Problem with a biased-randomised Transformer.** Transformer trained with REINFORCE and decoded greedily, by sampling its probabilities or by geometric biased randomisation over its ranking (Juan et al., 2026), tested on three Chao instances; PyTorch, trained on a Google Colab GPU. | Finished | [`src/`](BRTAOP/src/) (modules + [`brtaop.ipynb`](BRTAOP/src/brtaop.ipynb)) + [`results/`](BRTAOP/results/) + 3-page article in `docs/` (`.tex` and PDF) |
 | [`2E-VRP/`](2E-VRP/) | **Two-Echelon Vehicle Routing Problem with Pickup and Delivery.** LH savings heuristic and its biased-randomised parallel version BRLH of Martins, Hirsch and Juan (2021), written twice (Python + Numba and Julia) and compared, on 80 instances (one real, 79 synthetic). | Finished | [`src/`](2E-VRP/src/) (Python and Julia programs + [`analysis.ipynb`](2E-VRP/src/analysis.ipynb)) + [`results/`](2E-VRP/results/) + 3-page article in `docs/` (`.tex` and PDF) |
 | [`RCPSP/`](RCPSP/) | **Resource-Constrained Project Scheduling Problem.** Adaptive biased-randomised discrete-event heuristic BR-DEH of Martin et al. (2024), with an ablation study of its components (above all the self-learning of β), on the PSPLIB sets `j30`, `j60`, `j90` and `j120`; Python + Numba. | Finished | [`src/`](RCPSP/src/) (modules + [`analysis.ipynb`](RCPSP/src/analysis.ipynb)) + [`results/`](RCPSP/results/) + 3-page article in `docs/` (`.tex` and PDF) |
-| [`simExact/`](simExact/) | **Sim-exact methods for stochastic optimization** (Juan et al., 2026), which combine exact methods with simulation. | In progress (only the course slides so far) | — |
-| [`verifTOP/`](verifTOP/) | **Own side experiment, not part of the course.** Formal verification of the Team Orienteering Problem: feasibility checker, route-length and removal lemmas proved or checked with Lean 4, Rust + Verus and Python (mypy `--strict`, Hypothesis, CrossHair, z3), on the Chao instances and a tiny didactic one. | Finished (code, judge round 5, guide) | [`README.md`](verifTOP/README.md) + guide in Spanish [`docs/guia_verificacion_formal.md`](verifTOP/docs/guia_verificacion_formal.md) |
+| [`simExact/`](simExact/) | **Vehicle Routing Problem with stochastic demands.** Sim-exact method of Juan et al. (2026): an exact MILP (HiGHS with capacity cuts) proposes routes, and a fast and then an intensive Monte Carlo simulation calibrate the safety stock and assess the risk, on 8 of the 16 instances of the paper (19 to 40 nodes) and three variance levels. | Finished | [`src/`](simExact/src/) (modules + [`simexact.ipynb`](simExact/src/simexact.ipynb)) + [`results/`](simExact/results/) + 3-page article in `docs/` (`.tex` and PDF) |
+| [`verifTOP/`](verifTOP/) | **Own side experiment, not part of the course.** Formal verification of the Team Orienteering Problem: feasibility checker, route-length and removal lemmas proved or checked with Lean 4, Rust + Verus and Python (mypy `--strict`, Hypothesis, CrossHair, z3), on the Chao instances and a tiny didactic one. | Finished (code, judge round 5, guide and article) | [`README.md`](verifTOP/README.md) + guide in Spanish [`docs/guia_verificacion_formal.md`](verifTOP/docs/guia_verificacion_formal.md) |
 
-Each folder has its own `README.md` with the model, the method and the results (`simExact/` does not have one yet).
+Each folder has its own `README.md` with the model, the method and the results.
 
 ## Layout
 
@@ -42,8 +42,7 @@ Every project follows the same structure:
 
 A folder with nothing to hold yet keeps a `.gitkeep`, so that git creates it: `src/`, `data/` and
 `results/` in `DTOP/` (the activity was only a presentation in class), `data/` in `GA/` (One-Max
-needs no instances), `data/` in `PFSP/` (instances still to be added) and `src/`, `data/` and `results/`
-in `simExact/` (just started).
+needs no instances) and `data/` in `PFSP/` (instances still to be added).
 
 ```
 Heuristic-Algorithms-in-Transport-and-Finance/
@@ -157,9 +156,13 @@ Heuristic-Algorithms-in-Transport-and-Finance/
 │   ├── docs/               the article (.tex, its figure and PDF)
 │   └── results/            experiment, ablation and table_*.csv, figures/
 │
-├── simExact/               in progress: no code or Python environment yet
-│   ├── docs/               course slides
-│   └── src/, data/, results/   empty
+├── simExact/
+│   ├── .python-version, pyproject.toml, uv.lock, .venv/
+│   ├── src/                model.py, solver.py, simexact.py, checks.py, simexact.ipynb
+│   ├── data/               the 16 CVRP instances of the paper and the results published by its authors
+│   ├── docs/               course slides, notes on the paper, article (`.tex` + PDF)
+│   ├── results/            milp.csv, trace.csv, elites.csv, summary.csv, figures/
+│   └── ignore/
 │
 └── verifTOP/               own side experiment, not part of the course
     ├── .python-version, pyproject.toml, uv.lock, .venv/

@@ -25,8 +25,8 @@ proyectos; lo de un solo proyecto va en su `docs/` (p. ej. `TOP/docs/scratchpad.
 | `BRTAOP/` | TOP con un Transformer entrenado con REINFORCE y decodificado con greedy, BR-Native o BR-Geo (Juan et al., 2026), probado en 3 instancias de Chao (PyTorch; entrenado en la GPU de Colab) | Código y artículo terminados (sin presentación: no es necesaria) |
 | `2E-VRP/` | VRP de dos niveles con recogida y entrega: heurística de ahorros LH y su versión sesgada en paralelo BRLH (Martins et al., 2021), en Python + Numba y en Julia (80 instancias: `a1` real y 79 sintéticas) | Código y artículo terminados (sin presentación: no es necesaria) |
 | `RCPSP/` | Resource-Constrained Project Scheduling: heurística de eventos discretos BR-DEH (Martin et al., 2024) y estudio de ablación de sus componentes (PSPLIB j30/j60/j90/j120, Python + Numba) | Código y artículo terminados (sin presentación: no es necesaria) |
-| `simExact/` | Métodos sim-exactos para optimización estocástica (Juan et al., 2026) | En curso: solo están las transparencias en `docs/` |
-| `verifTOP/` | **Experimento propio, NO del máster.** Verificación formal del TOP con Lean 4, Rust + Verus y Python (mypy --strict, Hypothesis, CrossHair, z3); instancias de Chao y una mínima didáctica | Terminado (código, juez en ronda 5 y guía en `verifTOP/docs/`) |
+| `simExact/` | VRP con demandas estocásticas: método sim-exact de Juan et al. (2026), MILP con HiGHS y cortes + simulación rápida e intensiva, 8 de las 16 instancias del paper (Python + Numba) | Código y artículo terminados |
+| `verifTOP/` | **Experimento propio, NO del máster.** Verificación formal del TOP con Lean 4, Rust + Verus y Python (mypy --strict, Hypothesis, CrossHair, z3); instancias de Chao y una mínima didáctica | Terminado (código, juez en ronda 5, guía y artículo en `verifTOP/docs/`; sin presentación) |
 
 ## Estructura obligatoria de cada subproyecto
 
@@ -82,7 +82,7 @@ que se pida expresamente.
 - Windows: si uv falla al enlazar ficheros, usa `UV_LINK_MODE=copy`.
 - Algunos experimentos tardan (POP ~6 min, TSP ~75 s, GRASP ~22 min, simTOP ~25 s, simLearnCDP
   E1 ~160 min y E2 ~20 min, PFSP con `PFSP_RERUN=1` mucho más, rejilla de TOP ~2 min,
-  2E-VRP ~1 h (su parte de Julia necesita Julia 1.12), RCPSP ~4 h,
+  2E-VRP ~1 h (su parte de Julia necesita Julia 1.12), RCPSP ~4 h, simExact ~55 min si se borra `results/milp.csv` (si no, ~1 s),
   entrenamiento de BRTAOP ~6,8 h en una GPU de Colab, que gasta unidades): no los relances sin necesidad.
 
 ## Git

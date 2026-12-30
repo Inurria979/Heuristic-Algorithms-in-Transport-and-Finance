@@ -1,0 +1,310 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}
+\usepackage[left=2cm,right=2cm,top=1.6cm,bottom=1.6cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{array}
+\usepackage{microtype}
+\usepackage[font=small,labelfont=bf,skip=4pt]{caption}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage[hidelinks]{hyperref}
+
+\titlespacing*{\section}{0pt}{6pt plus 2pt minus 1pt}{3pt}
+\titlespacing*{\subsection}{0pt}{5pt plus 1pt minus 1pt}{2pt}
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{0.6em}{}
+\setlist[itemize]{topsep=2pt,itemsep=1pt,parsep=0pt,leftmargin=1.2em}
+\setlist[enumerate]{topsep=2pt,itemsep=1pt,parsep=0pt,leftmargin=1.4em}
+\setlength{\abovedisplayskip}{4pt}
+\setlength{\belowdisplayskip}{4pt}
+\setlength{\textfloatsep}{8pt}
+\renewcommand{\arraystretch}{1.05}
+\linespread{0.97}\selectfont
+
+\lstset{basicstyle=\ttfamily\scriptsize, columns=fullflexible, keepspaces=true,
+        breaklines=true, frame=lines, numbers=left, numberstyle=\tiny\color{gray},
+        commentstyle=\color{gray}, stringstyle=\color{teal!70!black},
+        keywordstyle=\bfseries, showstringspaces=false, upquote=true}
+
+\title{\vspace{-1.2cm}\bfseries The Sim-Exact Method for the Vehicle Routing Problem\\
+with Stochastic Demands: an Open-Source Replication}
+\author{Heuristic Algorithms in Transport and Finance --- Master's course assignment \\
+    Javier Salvatierra \\
+    Jesús Inurria
+}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+\vspace{-0.8cm}
+
+\begin{abstract}
+\noindent\small
+In the Vehicle Routing Problem with Stochastic Demands (VRPSD) a vehicle may run out of load on its route
+and must return to the depot. We implement the sim-exact method of Juan et al.~(2026): an exact solver
+proposes routes for vehicles that keep a safety stock $\delta$, and Monte Carlo simulation prices them and
+tells the solver which $\delta$ to try next. On 8 of the 16 benchmark instances and three variance levels, the open-source solver HiGHS
+proves 58 of the 66 integer programs optimal. The safety stock
+lowers the expected cost in 14 of 24 cases, by up to $6.15\,\%$ (the average over the 24 is $1.57\,\%$), and 19 of the 24
+costs are within $0.5\,\%$ of the published ones. Optimality is guaranteed for each deterministic
+subproblem, not for the stochastic problem.
+\end{abstract}
+
+\section{Introduction}
+
+A delivery company plans its routes in the evening, but learns how much each customer needs only when the
+vehicle arrives. If a route needs more than expected, the vehicle runs out of load, returns to the
+depot to reload and resumes the route. This is the Vehicle Routing Problem with Stochastic Demands (VRPSD): one
+seeks the lowest \emph{expected} cost, the planned distance plus these emergency returns.
+Without uncertainty it is the capacitated VRP (CVRP), which is already NP-hard.
+
+Simulation can price a plan under uncertainty but cannot search for one; an exact solver searches well but
+needs fixed data. Two known ways of joining them are the \emph{sample average approximation} (SAA), which
+puts sampled scenarios inside the model, and \emph{simheuristics}, which simulate the
+solutions of a heuristic~\cite{juan2019}. Juan et al.~\cite{juan2026} add a third, \emph{sim-exact}: an exact
+solver works on a deterministic model, and simulation corrects one of its parameters. We
+replicate their case study from the course slides~\cite{slides}. The reference costs, including those of the
+SAA, are the per-instance results in the authors' repository~\cite{juan2026}; with simheuristics we compare only the methods.
+
+Their benchmark has 16 CVRP instances of up to 40 nodes; \texttt{A-n32-k5} has $n=32$ nodes
+(the depot and 31 customers) and $k=5$ vehicles in its reference solution. We solve 8 of them, with 19 to 40 nodes. Our aim is to learn the
+method, and the other 8 would add computing time rather than insight: with the authors' limit of
+1\,h per case, 16 instances and three variance levels could take up to 48\,h of solver time (a
+calculated maximum, not a measurement). Below we state the model and the method, compare it
+with simheuristics and report the results.
+
+\section{The stochastic problem and its deterministic core}
+\label{sec:model}
+
+Node $0$ is the depot, $N=\{1,\dots,n-1\}$ the customers and $c_{ij}$ the Euclidean distance, not rounded. Vehicles are
+identical, with capacity $Q$, and their number is free. The demand of customer $i$ is
+$D_i\sim\text{LogNormal}$, independent of the others, with $E[D_i]=d_i$, the demand in the instance file, and
+$\text{Var}[D_i]=\alpha\,d_i$, for $\alpha=0.05$, $0.25$ and $0.75$. The goal is to minimise
+$\sum c_{ij}x_{ij}+E[r(x,D)]$, where $x_{ij}=1$ if a vehicle drives from $i$ to $j$ and $r$ is the
+\emph{recourse}: every time the load runs out at customer $i$ (a \emph{route failure}), a return trip
+$2c_{0i}$. Neither the paper nor the slides give this formula; we deduced it from
+the maximum costs in the authors' repository: one to three return trips explain 165 of the 169 results with failures in the
+16 instances, and four trips the other four.
+
+The solver never sees $E[r(x,D)]$. It solves $Z(\delta)$, a mixed-integer linear program (MILP) with expected demands and vehicles of
+\emph{effective capacity} $Q-\delta$, where $\delta$ is the \emph{safety stock}:
+\begin{equation}
+\min\ \sum_{i\neq j} c_{ij}x_{ij}
+\quad\text{s.t.}\quad
+\sum_{j} x_{ij}=\sum_{j} x_{ji}=1,\quad
+\sum_{j} f_{ji}-\sum_{j} f_{ij}=d_i\ \ (i\in N),\quad
+d_jx_{ij}\le f_{ij}\le (Q-\delta-d_i)\,x_{ij},\quad x_{ij}\in\{0,1\},
+\label{eq:model}
+\end{equation}
+where $i\neq j$ throughout and $f_{ij}$ is the load carried from $i$ to $j$, with $d_0=0$ and $f_{i0}=0$. Read literally: every customer is
+entered and left once; the vehicle leaves $d_i$ units at $i$, which also rules out cycles that miss the depot;
+and load travels only on the arcs used, never above the effective capacity. The bounds of the paper,
+$0\le f_{ij}\le(Q-\delta)x_{ij}$, are looser but allow the same routes.
+
+A large $\delta$ avoids failures but needs longer routes, or more vehicles; a small one is cheap on paper and
+fails often. How often depends mainly on the slack: the load of a route with expected load $L$ has
+variance $\alpha L$, so its slack is $z=(Q-L)/\sqrt{\alpha L}$ standard deviations. For
+$\alpha=0.75$, the fullest route of the plan with $\delta=0$ has $z=10.6$ in \texttt{E-n30-k3} (load 3925 of 4500), $z=0.09$ in \texttt{P-n20-k2}
+(159 of 160) and $z=0$ in \texttt{P-n22-k8} (3000 of 3000), which fails on about half of the days.
+
+\section{The sim-exact method}
+\label{sec:method}
+
+For each case (an instance and a value of $\alpha$) the method has three stages~\cite{juan2026,slides}:
+\begin{enumerate}
+\item \textbf{Exploration.} Each $Z(\delta)$ is solved and its routes are priced by a \emph{fast simulation}
+of 1000 days. First, $\delta$ grows in steps until no day has a failure, which gives $\delta_{UB}$, and $\delta_{LB}=0$.
+Then, while $\delta_{UB}-\delta_{LB}>1$, the midpoint replaces the end with the higher expected cost. This is
+the feedback: the simulation decides which model is solved next. The
+\emph{promising} plans (Section~\ref{sec:impl}) are kept.
+\item \textbf{Intensive simulation.} The best promising plans, the \emph{elite}, are simulated on 10\,000
+new days, the same for all of them.
+\item \textbf{Risk analysis.} For each elite plan we report the expected cost, the \emph{reliability} (share of days
+without failures) and the CVaR$_{95}$ (conditional value-at-risk, the mean cost of the most
+expensive $5\,\%$ of the days).
+\end{enumerate}
+
+\begin{table}[H]
+\centering
+\caption{Sim-exact and simheuristics as methods.}
+\label{tab:methods}
+\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+ & Sim-exact & Simheuristic \\
+\midrule
+Who proposes solutions & Exact solver, on a deterministic model & Heuristic or metaheuristic \\
+What is guaranteed & Optimality of each deterministic subproblem & Nothing \\
+Fast simulation & Prices each plan; feedback changes the model ($\delta$) & Screens candidates; feedback guides the search \\
+Intensive simulation & Elite plans, plus risk analysis & The same \\
+What limits the size & The MILP: tens of nodes here & The heuristic, which scales much further \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Sim-exact vs.\ simheuristics.} Both methods simulate little during the search and much at the end; they differ in
+who proposes the solutions (Table~\ref{tab:methods}). In our own simheuristic, the stochastic Team Orienteering assignment (\texttt{simTOP}), a savings
+heuristic with biased randomisation and local search builds many candidates in little time. There simulation only picks
+among them, and no candidate has a bound on its quality. In sim-exact each candidate, once
+the solver finishes, is optimal for its $\delta$, so only one parameter is searched. The price is an NP-hard MILP per
+candidate, so few are seen. Neither guarantees the optimum of the stochastic problem, which need not be
+optimal for any $Z(\delta)$.
+
+\section{Implementation}
+\label{sec:impl}
+
+The code is in Python~3.14: \texttt{model.py} (instances, demands and a Numba simulator),
+\texttt{solver.py} (the MILP) and \texttt{simexact.py} (the three stages). The notebook
+\texttt{simexact.ipynb} walks through them. The authors use Gurobi~11.0; we prefer the open-source
+HiGHS~1.16.1~\cite{highs}, with a relative gap of $10^{-6}$. Two aids speed it up without changing the optimum:
+\begin{itemize}
+\item \textbf{Capacity cuts.} A set $S$ of customers with total demand $d(S)$ needs at least
+$k(S)=\lceil d(S)/(Q-\delta)\rceil$ vehicles, so at most $|S|-k(S)$ arcs can lie inside $S$. Violated cuts are added
+to the linear relaxation before branching. In a trial on four instances with $\delta=0$, model~\eqref{eq:model} alone
+still had gaps of 2.3--10.0\,\% after 60\,s; with the cuts, three were proven optimal in 4--86\,s and the fourth
+stayed at $1.2\,\%$ after 240\,s.
+\item \textbf{Starting solution.} The best of 1000 runs of the savings heuristic~\cite{cw1964} with biased
+randomisation and 2-opt.
+\end{itemize}
+
+As in the paper, a MILP stops after 10\,min and a case after 1\,h of solver time. The paper leaves other details open;
+these choices are ours: steps of $5\,\%$ of $Q$ to find $\delta_{UB}$; 5 elite plans; $\delta\le Q-\max_i d_i$,
+or the largest customer would not fit; and each route starts at its end customer with the lower index.
+We also call a plan \emph{promising} only if its planned cost is below the best expected cost so far: recourse is never
+negative, so the others cannot win. All are simulated, since the bisection needs their cost.
+An optimum of $Z(\delta)$ that also fits in a smaller capacity is reused, and the three values of $\alpha$ share
+their MILPs, so 213 evaluations of $\delta$ needed only 66 MILPs. Up to six ran at once, with two threads each, on a
+6-core AMD Ryzen 5 5500U laptop. In \texttt{checks.py} the solver matches full
+enumeration in 18 small random cases, and the simulator matches recourse costs worked out by hand.
+
+\section{Computational results}
+\label{sec:res}
+
+Table~\ref{tab:results} compares the \emph{deterministic plan}, the optimum of $Z(0)$, with the sim-exact
+plan, the elite plan of lowest expected cost, on the same 10\,000 days, and with the published cost;
+$\text{improvement}=100\,(\text{det.}-\text{sim-exact})/\text{det.}$ Being the lowest of up to five, our cost is slightly optimistic.
+
+\begin{table}[!t]
+\centering
+\caption{Deterministic plan ($\delta=0$) and sim-exact plan: expected cost, reliability (\emph{Rel.}) and CVaR$_{95}$ on 10\,000 days.
+\emph{Authors}: sim-exact cost in the repository of~\cite{juan2026}; \emph{Diff.}: $100\,(\text{ours}-\text{authors})/\text{authors}$, negative if ours is cheaper.
+\emph{MILPs}: solved, and in brackets not proven optimal. \emph{Solver}: total time; a MILP shared by several $\alpha$ counts in each. In \texttt{E-n30-k3}, $\delta=0$ and $\delta=225$ give the same plan.}
+\label{tab:results}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{0.95}
+\begin{tabular}{@{}lrrrrrrrrrrrrrr@{}}
+\toprule
+ & & & \multicolumn{2}{c}{Deterministic} & \multicolumn{5}{c}{Sim-exact} & Improv. & Authors & Diff. & & Solver \\
+\cmidrule(lr){4-5}\cmidrule(lr){6-10}
+Instance & $Q$ & $\alpha$ & Cost & Rel.\ (\%) & $\delta$ & Planned & Cost & Rel.\ (\%) & CVaR$_{95}$ & (\%) & cost & (\%) & MILPs & (s) \\
+\midrule
+\texttt{A-n32-k5} & 100 & 0.05 & 820.04 & 54.69 & 5 & 797.45 & 797.64 & 99.61 & 801.17 & 2.73 & 798.00 & $-$0.05 & 4 & 188 \\
+ &  & 0.25 & 869.93 & 28.49 & 5 & 797.45 & 816.39 & 79.15 & 964.17 & 6.15 & 820.85 & $-$0.54 & 6 (1) & 795 \\
+ &  & 0.75 & 898.99 & 22.74 & 10 & 851.04 & 863.71 & 78.22 & 934.84 & 3.92 & 866.75 & $-$0.35 & 12 (3) & 2685 \\
+\addlinespace[1pt]
+\texttt{E-n22-k4} & 6000 & 0.05 & 375.28 & 100.00 & 0 & 375.28 & 375.28 & 100.00 & 375.28 & 0.00 & 375.28 & 0.00 & 3 & 24.9 \\
+ &  & 0.25 & 375.49 & 99.52 & 0 & 375.28 & 375.49 & 99.52 & 379.52 & 0.00 & 375.54 & $-$0.01 & 3 & 24.9 \\
+ &  & 0.75 & 378.37 & 93.01 & 0 & 375.28 & 378.37 & 93.01 & 419.46 & 0.00 & 378.19 & 0.05 & 3 & 24.9 \\
+\addlinespace[1pt]
+\texttt{E-n30-k3} & 4500 & 0.05 & 505.01 & 100.00 & 225 & 505.01 & 505.01 & 100.00 & 505.01 & 0.00 & 505.01 & 0.00 & 2 & 7.8 \\
+ &  & 0.25 & 505.01 & 100.00 & 225 & 505.01 & 505.01 & 100.00 & 505.01 & 0.00 & 505.01 & 0.00 & 2 & 7.8 \\
+ &  & 0.75 & 505.01 & 100.00 & 225 & 505.01 & 505.01 & 100.00 & 505.01 & 0.00 & 505.01 & 0.00 & 2 & 7.8 \\
+\addlinespace[1pt]
+\texttt{P-n19-k2} & 160 & 0.05 & 217.28 & 85.35 & 0 & 212.66 & 217.28 & 85.35 & 244.76 & 0.00 & 217.16 & 0.05 & 3 & 37.1 \\
+ &  & 0.25 & 225.37 & 60.51 & 8 & 220.64 & 222.29 & 96.25 & 253.68 & 1.36 & 222.33 & $-$0.02 & 4 & 38.4 \\
+ &  & 0.75 & 231.46 & 46.63 & 8 & 220.64 & 227.33 & 84.83 & 265.31 & 1.79 & 227.32 & 0.00 & 6 & 50.7 \\
+\addlinespace[1pt]
+\texttt{P-n20-k2} & 160 & 0.05 & 226.18 & 63.63 & 4 & 218.31 & 221.22 & 92.52 & 260.85 & 2.19 & 220.38 & 0.38 & 4 & 24.5 \\
+ &  & 0.25 & 230.01 & 53.33 & 0 & 217.42 & 230.01 & 53.33 & 264.87 & 0.00 & 235.75 & $-$2.44 & 7 & 22.4 \\
+ &  & 0.75 & 234.87 & 43.82 & 0 & 217.42 & 234.87 & 43.82 & 274.94 & 0.00 & 239.02 & $-$1.74 & 9 & 78.9 \\
+\addlinespace[1pt]
+\texttt{P-n22-k2} & 160 & 0.05 & 229.35 & 63.63 & 4 & 222.33 & 223.44 & 95.60 & 244.52 & 2.58 & 224.29 & $-$0.38 & 5 & 28.8 \\
+ &  & 0.25 & 232.18 & 55.28 & 3 & 222.33 & 231.49 & 68.70 & 267.10 & 0.30 & 228.96 & 1.10 & 8 & 92.8 \\
+ &  & 0.75 & 236.44 & 46.62 & 0 & 217.85 & 236.44 & 46.62 & 276.09 & 0.00 & 232.71 & 1.60 & 9 & 60.4 \\
+\addlinespace[1pt]
+\texttt{P-n22-k8} & 3000 & 0.05 & 620.17 & 50.02 & 75 & 589.39 & 589.39 & 100.00 & 589.39 & 4.96 & 589.39 & 0.00 & 4 & 54.1 \\
+ &  & 0.25 & 620.09 & 50.14 & 75 & 589.39 & 589.40 & 99.98 & 589.64 & 4.95 & 589.41 & 0.00 & 4 & 54.1 \\
+ &  & 0.75 & 620.47 & 49.63 & 75 & 589.39 & 591.01 & 96.64 & 621.72 & 4.75 & 592.03 & $-$0.17 & 4 & 54.1 \\
+\addlinespace[1pt]
+\texttt{P-n40-k5} & 140 & 0.05 & 466.13 & 78.00 & 7 & 464.50 & 464.51 & 99.95 & 464.77 & 0.35 & 464.51 & 0.00 & 4 & 401 \\
+ &  & 0.25 & 470.95 & 60.23 & 7 & 464.50 & 467.06 & 89.73 & 494.97 & 0.83 & 467.35 & $-$0.06 & 7 (3) & 2206 \\
+ &  & 0.75 & 477.64 & 47.74 & 7 & 464.50 & 474.28 & 64.12 & 513.58 & 0.70 & 474.92 & $-$0.13 & 8 (5) & 3271 \\
+\midrule
+\textbf{Mean} & & & & \textbf{64.71} & & & & \textbf{86.12} & & \textbf{1.57} & & \textbf{$-$0.11} & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htb]
+\centering
+\graphicspath{{../results/figures/}}
+\includegraphics[width=0.8\textwidth]{tradeoff_and_risk.png}
+\caption{\texttt{A-n32-k5}. (a) Planned cost (blue) and expected cost in the fast simulation (orange) for each $\delta$ visited
+with $\alpha=0.75$; the band is the recourse, and hollow points are plans not proven optimal. (b) Cumulative
+distribution of the cost of a day with $\alpha=0.25$, deterministic plan (blue) and sim-exact plan (green).}
+\label{fig:tradeoff}
+\end{figure}
+
+\textbf{When the safety stock pays.} It lowers the expected cost in 14 of the 24 cases, by up to $6.15\,\%$; the average over the 24
+is $1.57\,\%$ ($2.68\,\%$ over the 14), and mean reliability rises from 64.71 to $86.12\,\%$. The gain
+depends on the cost of slack. In \texttt{P-n22-k8} a plan only $0.10\,\%$ longer relieves the full
+route and saves almost $5\,\%$. In \texttt{P-n20-k2} two vehicles are $96.9\,\%$ full, so
+$\delta>5$ needs a third one and a plan $7.5\,\%$ longer: with $\alpha\ge0.25$ it is cheaper to accept
+failures on about half of the days. In \texttt{P-n19-k2} the third vehicle adds only $3.8\,\%$, and with the same $\alpha$ it pays. In \texttt{E-n22-k4} and \texttt{E-n30-k3} the deterministic plan
+seldom or never fails: there is nothing to gain. Figure~\ref{fig:tradeoff}(b) shows the best case:
+the deterministic plan is cheaper on the $28\,\%$ of days without failures, but its tail is longer (CVaR$_{95}$ of 1052.04 against 964.17).
+
+\textbf{Why the elite is simulated again.} In \texttt{A-n32-k5} with $\alpha=0.75$ the fast simulation
+prefers $\delta=8$ (863.06 against 864.24 for $\delta=10$) and the intensive one reverses the order (864.81 against
+863.71). The means almost tie, but the CVaR$_{95}$ is 1086.59 for $\delta=8$ and 934.84 for $\delta=10$: the
+risk analysis separates plans that the mean does not. In \texttt{P-n22-k2} with $\alpha=0.75$ the plan of lowest mean
+fails on $53\,\%$ of the days; a plan with a third vehicle costs $3.3\,\%$ more and
+fails on $5\,\%$, although its CVaR$_{95}$ is no lower (279.34 against 276.09).
+
+\textbf{Comparison with the authors.} Our cost is within $0.5\,\%$ of theirs in 19 of the 24 cases and between
+$-2.44$ and $+1.60\,\%$ in the rest; in 21 cases both plans have the same planned cost. Part of the difference is the direction of
+the routes, which changes where they fail but not the planned distance. In \texttt{P-n22-k2} with $\alpha\ge0.25$ the authors' plan has the planned cost of our plan for $\delta=0$. The fullest route of ours ends at customer~20, with a return trip of 31.62; their
+95th percentile with $\alpha=0.25$ is 24.08 above the planned cost, the return trip of customer~6, at the other end of that route. Simulating both directions would be a cheap improvement. In \texttt{P-n20-k2} with $\alpha\ge0.25$ the authors
+return a longer, more reliable plan, and ours costs less on average. The published SAA with 50 scenarios, run
+with Gurobi on another computer (so we do not compare times), loses ground as the variance grows: ours are 1.18, 2.15 and $3.99\,\%$
+cheaper on average for the three $\alpha$. The mean improvements in the slides (2.80, 3.31 and
+$3.37\,\%$) are not comparable with ours: they cover 16 instances and refer to the best-known deterministic solution.
+
+\textbf{Time and proofs.} The 66 MILPs took 6653\,s of solver time, $94\,\%$ of it in \texttt{A-n32-k5} and
+\texttt{P-n40-k5}, and about 55\,min of wall-clock time; simulating all the plans again takes about one
+second. The limit is the MILP, not the uncertainty. The 24 chosen plans are proven optima of their
+$Z(\delta)$, but 8 MILPs of those two instances stopped at 10\,min with gaps of 0.8--4.7\,\%. This can mislead the search: in Figure~\ref{fig:tradeoff}(a) the plan for
+$\delta=15$ costs more than the one for $\delta=17$, which is impossible if both are optimal. The expected cost also has several local minima along $\delta$: the bisection can miss the best.
+
+\section{Conclusions}
+
+Sim-exact splits a stochastic problem in two: MILPs that a solver can prove optimal, and a simulation that chooses among
+them through one parameter, the safety stock. It lowered the expected cost in 14 of 24
+cases, by up to $6.15\,\%$, and came within $0.5\,\%$ of the published costs in 19. It works when a little slack is
+cheap, and adds nothing when the plan is already safe or slack costs more than the failures. Its guarantee stops at each deterministic subproblem, and its size limit is that of the MILP; beyond a
+few tens of nodes, a simheuristic that searches the same safety stock is the natural next step.
+
+\begin{thebibliography}{9}
+\footnotesize\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+\bibitem{juan2026} A.~A. Juan, A.~R. Uguina, M.~Escoto and V.~Medina. Sim-exact methods for stochastic optimization: a
+complementary approach to simheuristics. \emph{Mathematics}, 14(9):1518, 2026. Results: \url{https://github.com/MarcEscoto/MarcEscoto-Sim-exact-method-results}
+\bibitem{slides} A.~A. Juan. \emph{Sim-Exact Methods for Stochastic Optimization}. Course slides, Heuristic Algorithms in
+Transport and Finance, 2026.
+\bibitem{juan2019} A.~A. Juan, L.~Reyes-Rubiano, R.~de la Torre, J.~Panadero, J.~Faulin and I.~Latorre.
+Simulation-based optimization in transportation and logistics: comparing sample average approximation
+with simheuristics. In \emph{Proc.\ 2019 Winter Simulation Conference}, 1906--1917, 2019.
+\bibitem{highs} Q.~Huangfu and J.~A.~J. Hall. Parallelizing the dual revised simplex method. \emph{Math.\ Program.\ Comput.},
+10(1):119--142, 2018.
+\bibitem{cw1964} G.~Clarke and J.~W. Wright. Scheduling of vehicles from a central depot to a number of
+delivery points. \emph{Oper.\ Res.}, 12(4):568--581, 1964.
+\end{thebibliography}
+
+\end{document}

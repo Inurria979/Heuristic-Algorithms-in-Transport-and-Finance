@@ -1,0 +1,18 @@
+[project]
+name = "simexact"
+version = "0.1.0"
+description = "Sim-exact method (exact MILP + Monte Carlo simulation) for the vehicle routing problem with stochastic demands"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "highspy>=1.16.1",
+    "matplotlib>=3.11.2",
+    "numba>=0.68.1",
+    "numpy>=2.5.5",
+    "pandas>=3.1.2",
+]
+
+[dependency-groups]
+dev = [
+    "ipykernel>=7.4.0",
+]
