@@ -50,7 +50,7 @@ Team Orienteering Problem: Sampling by Probability or by Rank}
 In the Team Orienteering Problem (TOP), $m$ vehicles with a limited route length collect as much prize as
 possible. Juan et al.\ (2026) solve it with a Transformer that ranks the next moves and report that
 sampling by rank with a geometric distribution (BR-Geo) beats sampling the probabilities of the network
-(BR-Native). We train our own network in PyTorch, 51 epochs in 6.8\,h, and test both on three
+(BR-Native). We train our own network in PyTorch on a Google Colab GPU, 51 epochs in 6.8\,h, and test both on three
 instances of Chao et al.\ with 19, 31 and 64 nodes. The order is reversed: the mean gap to the best-known
 solutions is $2.82\,\%$ for BR-Native, $5.67\,\%$ for BR-Geo with $\beta=0.5$, and $7.06\,\%$ both for
 $\beta=0.3$ and for the greedy solution. The largest instance makes almost all the difference, and with three instances
@@ -152,10 +152,12 @@ more than 0.9 to one move, so BR-Native would mostly repeat the greedy solution.
 \section{Implementation}
 \label{sec:impl}
 
-The code is written in Python~3.14 with PyTorch 2.16: \texttt{instances.py} holds the maps,
+The code is written in Python with PyTorch: \texttt{instances.py} holds the maps,
 \texttt{env.py} the mask and the moves,
 \texttt{model.py} the network (726\,272 weights), \texttt{decoding.py} the three strategies,
-\texttt{train.py} and \texttt{evaluate.py} the experiments, and \texttt{brtaop.ipynb} an explained version. 
+\texttt{train.py} and \texttt{evaluate.py} the experiments, and \texttt{brtaop.ipynb} an explained version.
+We ran \texttt{train.py} on Google Colab (NVIDIA T4 GPU, with the preinstalled Python~3.13 and PyTorch 2.14) and the
+evaluation on a laptop (Python~3.14 and PyTorch 2.16).
 
 \textbf{Training.} From Guerrero et al.~\cite{guerrero2025}, whose network Juan et al.\ use, we take the
 random maps (18--36 nodes, 2--4 vehicles, coordinates and prizes uniform in $[0,1]$, $D_{\max}$ equal to
@@ -224,8 +226,7 @@ prize, and grey nodes are not visited.}
 \label{fig:main}
 \end{figure}
 
-\textbf{Training.} The run stopped by itself after 51 epochs, 6.8\,h on an
-NVIDIA T4 GPU of Google Colab, with its preinstalled PyTorch. The validation prize (node prizes in $[0,1]$) rose from 7.96
+\textbf{Training.} The run on Colab stopped by itself after 51 epochs and 6.8\,h. The validation prize (node prizes in $[0,1]$) rose from 7.96
 to 8.51 in the first four epochs and to its maximum, 8.68, at epoch 41.
 
 \textbf{BR-Native vs.\ BR-Geo.} The order of the paper is reversed: BR-Native has the lowest mean gap, $2.82\,\%$, against
