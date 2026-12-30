@@ -21,8 +21,11 @@ proyectos; lo de un solo proyecto va en su `docs/` (p. ej. `TOP/docs/scratchpad.
 | `PFSP/` | Permutation Flow-Shop, NEH / RandNEH / ILS-ESP con β adaptativo (5 instancias de Taillard) | Código, artículo y presentación terminados; faltan las instancias en `data/` |
 | `GA/` | One-Max con un algoritmo genético (DEAP): selección por ruleta, torneo y aleatorización sesgada, ajuste de parámetros y validación | Código y presentación terminados (sin artículo) |
 | `simTOP/` | TOP con tiempos de viaje estocásticos: simheurística (PJS + BR + búsqueda local + simulación Monte Carlo) del paper de Juan et al. (2019), 141 instancias de p1–p3 (Numba) | Código, artículo y presentación terminados |
-| `simLearnCDP/` | CDP con capacidades estocásticas y no estáticas: sim-learnheurística de Ghorbani et al. (2024), 40 instancias `b02` de GKD-b/GKD-c/MDG-b (Python 3.14t + Numba, 12 hilos) | Código y artículo terminados; falta la presentación |
-| `BRTAOP/` | TOP con un Transformer entrenado con REINFORCE y decodificado con greedy, BR-Native o BR-Geo (Juan et al., 2026), probado en 3 instancias de Chao (PyTorch; entrenado en la GPU de Colab) | Código y artículo terminados; falta la presentación |
+| `simLearnCDP/` | CDP con capacidades estocásticas y no estáticas: sim-learnheurística de Ghorbani et al. (2024), 40 instancias `b02` de GKD-b/GKD-c/MDG-b (Python 3.14t + Numba, 12 hilos) | Código y artículo terminados (sin presentación: no es necesaria) |
+| `BRTAOP/` | TOP con un Transformer entrenado con REINFORCE y decodificado con greedy, BR-Native o BR-Geo (Juan et al., 2026), probado en 3 instancias de Chao (PyTorch; entrenado en la GPU de Colab) | Código y artículo terminados (sin presentación: no es necesaria) |
+| `2E-VRP/` | VRP de dos niveles con recogida y entrega: heurística de ahorros LH y su versión sesgada en paralelo BRLH (Martins et al., 2021), en Python + Numba y en Julia (80 instancias: `a1` real y 79 sintéticas) | Código y artículo terminados (sin presentación: no es necesaria) |
+| `RCPSP/` | Resource-Constrained Project Scheduling: heurística de eventos discretos BR-DEH (Martin et al., 2024) y estudio de ablación de sus componentes (PSPLIB j30/j60/j90/j120, Python + Numba) | Código y artículo terminados (sin presentación: no es necesaria) |
+| `simExact/` | Métodos sim-exactos para optimización estocástica (Juan et al., 2026) | En curso: solo están las transparencias en `docs/` |
 | `verifTOP/` | **Experimento propio, NO del máster.** Verificación formal del TOP con Lean 4, Rust + Verus y Python (mypy --strict, Hypothesis, CrossHair, z3); instancias de Chao y una mínima didáctica | Terminado (código, juez en ronda 5 y guía en `verifTOP/docs/`) |
 
 ## Estructura obligatoria de cada subproyecto
@@ -30,11 +33,12 @@ proyectos; lo de un solo proyecto va en su `docs/` (p. ej. `TOP/docs/scratchpad.
 Todos los subproyectos, incluidos `DTOP/` y los que se añadan, tienen estas carpetas (si una está vacía,
 lleva un `.gitkeep`, salvo `ignore/`):
 
-- `src/` — código: notebooks y módulos `.py`. Nada más, salvo tres excepciones:
+- `src/` — código: notebooks y módulos `.py`. Nada más, salvo cuatro excepciones:
   - `VRP/src/cpp/`: fuentes C++; se compilan con Zig instalado vía uv y el ejecutable va a
     `ignore/bin/`.
   - `TOP/src/rust/`: proyecto Cargo con todo el flujo de TOP. `cargo` se lanza siempre desde
     `TOP/src/rust`, para que `.cargo/config.toml` mande los compilados a `TOP/ignore/target`.
+  - `2E-VRP/src/`: además de los `.py`, los `.jl` de la parte de Julia.
   - `verifTOP/src/`: contiene `python/`, `rust/` (Verus) y `lean/` (proyecto Lake) más los scripts de
     instalación y activación de las herramientas (`install_tools.ps1`, `env.ps1`, `env.sh`). Las
     herramientas (elan/Lean, Verus, rustup/cargo) se instalan aisladas en `verifTOP/ignore/tools/`,
@@ -65,8 +69,8 @@ que se pida expresamente.
 
 ## Entorno
 
-- Python 3.14 y **uv** en todos los proyectos, salvo `GRASP/`, `PFSP/` y `GA/`, que fijan 3.13
-  porque sus resultados se generaron con esa versión, y `simLearnCDP/`, que fija `3.14t`
+- Python 3.14 y **uv** en todos los proyectos, salvo `GRASP/`, `PFSP/`, `GA/`, `2E-VRP/` y `RCPSP/`,
+  que fijan 3.13 porque sus resultados se generaron con esa versión, y `simLearnCDP/`, que fija `3.14t`
   (free-threaded). No hay `pyproject.toml` en la
   raíz ni workspace de uv: cada carpeta resuelve y bloquea sus dependencias por separado.
 - `TOP/` es solo Rust (rayon, perfil release agresivo único): experimentos, figuras e informes
@@ -78,6 +82,7 @@ que se pida expresamente.
 - Windows: si uv falla al enlazar ficheros, usa `UV_LINK_MODE=copy`.
 - Algunos experimentos tardan (POP ~6 min, TSP ~75 s, GRASP ~22 min, simTOP ~25 s, simLearnCDP
   E1 ~160 min y E2 ~20 min, PFSP con `PFSP_RERUN=1` mucho más, rejilla de TOP ~2 min,
+  2E-VRP ~1 h (su parte de Julia necesita Julia 1.12), RCPSP ~4 h,
   entrenamiento de BRTAOP ~6,8 h en una GPU de Colab, que gasta unidades): no los relances sin necesidad.
 
 ## Git
@@ -87,8 +92,8 @@ que se pida expresamente.
 - No se sube: `ignore/`, `.venv/`, cachés de Python y herramientas, auxiliares de LaTeX.
 - No añadas reglas al `.gitignore` que excluyan PDFs de `docs/`.
 - Git está en Windows con `core.ignorecase=true`: los nombres de carpeta van en mayúsculas
-  (`POP`, `TSP`, `VRP`, `DTOP`, `TOP`, `GRASP`, `PFSP`, `GA`, `BRTAOP`), salvo las prácticas de simulación, que empiezan por `sim` en minúsculas
-  seguido del problema (`simTOP`, `simLearnCDP`); para cambiar solo mayúsculas/minúsculas hay que pasar por
+  (`POP`, `TSP`, `VRP`, `DTOP`, `TOP`, `GRASP`, `PFSP`, `GA`, `BRTAOP`, `2E-VRP`, `RCPSP`), salvo las prácticas de simulación, que empiezan por `sim` en minúsculas
+  seguido del problema (`simTOP`, `simLearnCDP`, `simExact`); para cambiar solo mayúsculas/minúsculas hay que pasar por
   un nombre intermedio o por `git rm --cached`.
 - Solo haz commit o push cuando se pida.
 

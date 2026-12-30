@@ -19,11 +19,14 @@ project, and `DTOP/`, which has the same layout but no code.
 | [`PFSP/`](PFSP/) | **Permutation Flow-Shop Problem.** NEH, RandNEH and ILS-ESP of Juan et al. (2014) with an adaptive β of our own, on five Taillard instances (20 to 500 jobs). | Finished (instance files still to be added to `data/`) | [`src/PFSP_RandNEH_ILS_ESP_en.ipynb`](PFSP/src/PFSP_RandNEH_ILS_ESP_en.ipynb) + 3-page article in `docs/` (`.tex` and PDF) + class presentation |
 | [`GA/`](GA/) | **One-Max with a genetic algorithm** (DEAP). Roulette, tournament and biased-randomised parent selection, sequential tuning of the other parameters and validation with new seeds, on 100-bit strings. | Finished | [`src/`](GA/src/) (two notebooks) + class presentation |
 | [`simTOP/`](simTOP/) | **Team Orienteering Problem with stochastic travel times.** Simheuristic of Juan et al. (2019): PJS savings with geometric biased randomisation and local search, then fast and intensive Monte Carlo simulation with lognormal times, on the 141 feasible instances of Chao sets p1–p3 and three variance levels; Numba. | Finished | [`src/simtop.py`](simTOP/src/simtop.py) + [`src/analysis.ipynb`](simTOP/src/analysis.ipynb) + 3-page article in `docs/` (`.tex` and PDF) + class presentation |
-| [`simLearnCDP/`](simLearnCDP/) | **Capacitated Dispersion Problem with stochastic and non-static capacities.** Sim-learnheuristic of Ghorbani et al. (2024): biased-randomised construction, local search, Monte Carlo simulation and a shared logistic-regression white box, on 40 `b02` instances (`GKD-b`, `GKD-c`, `MDG-b`); free-threaded Python 3.14t and Numba (12 threads). | Code and article finished (presentation pending) | [`src/`](simLearnCDP/src/) (5 modules + [`simlearncdp.ipynb`](simLearnCDP/src/simlearncdp.ipynb)) + [`results/`](simLearnCDP/results/) |
-| [`BRTAOP/`](BRTAOP/) | **Team Orienteering Problem with a biased-randomised Transformer.** Transformer trained with REINFORCE and decoded greedily, by sampling its probabilities or by geometric biased randomisation over its ranking (Juan et al., 2026), tested on three Chao instances; PyTorch, trained on a Google Colab GPU. | Code and article finished (presentation pending) | [`src/`](BRTAOP/src/) (modules + [`brtaop.ipynb`](BRTAOP/src/brtaop.ipynb)) + [`results/`](BRTAOP/results/) + 3-page article in `docs/` (`.tex` and PDF) |
+| [`simLearnCDP/`](simLearnCDP/) | **Capacitated Dispersion Problem with stochastic and non-static capacities.** Sim-learnheuristic of Ghorbani et al. (2024): biased-randomised construction, local search, Monte Carlo simulation and a shared logistic-regression white box, on 40 `b02` instances (`GKD-b`, `GKD-c`, `MDG-b`); free-threaded Python 3.14t and Numba (12 threads). | Finished | [`src/`](simLearnCDP/src/) (5 modules + [`simlearncdp.ipynb`](simLearnCDP/src/simlearncdp.ipynb)) + [`results/`](simLearnCDP/results/) |
+| [`BRTAOP/`](BRTAOP/) | **Team Orienteering Problem with a biased-randomised Transformer.** Transformer trained with REINFORCE and decoded greedily, by sampling its probabilities or by geometric biased randomisation over its ranking (Juan et al., 2026), tested on three Chao instances; PyTorch, trained on a Google Colab GPU. | Finished | [`src/`](BRTAOP/src/) (modules + [`brtaop.ipynb`](BRTAOP/src/brtaop.ipynb)) + [`results/`](BRTAOP/results/) + 3-page article in `docs/` (`.tex` and PDF) |
+| [`2E-VRP/`](2E-VRP/) | **Two-Echelon Vehicle Routing Problem with Pickup and Delivery.** LH savings heuristic and its biased-randomised parallel version BRLH of Martins, Hirsch and Juan (2021), written twice (Python + Numba and Julia) and compared, on 80 instances (one real, 79 synthetic). | Finished | [`src/`](2E-VRP/src/) (Python and Julia programs + [`analysis.ipynb`](2E-VRP/src/analysis.ipynb)) + [`results/`](2E-VRP/results/) + 3-page article in `docs/` (`.tex` and PDF) |
+| [`RCPSP/`](RCPSP/) | **Resource-Constrained Project Scheduling Problem.** Adaptive biased-randomised discrete-event heuristic BR-DEH of Martin et al. (2024), with an ablation study of its components (above all the self-learning of β), on the PSPLIB sets `j30`, `j60`, `j90` and `j120`; Python + Numba. | Finished | [`src/`](RCPSP/src/) (modules + [`analysis.ipynb`](RCPSP/src/analysis.ipynb)) + [`results/`](RCPSP/results/) + 3-page article in `docs/` (`.tex` and PDF) |
+| [`simExact/`](simExact/) | **Sim-exact methods for stochastic optimization** (Juan et al., 2026), which combine exact methods with simulation. | In progress (only the course slides so far) | — |
 | [`verifTOP/`](verifTOP/) | **Own side experiment, not part of the course.** Formal verification of the Team Orienteering Problem: feasibility checker, route-length and removal lemmas proved or checked with Lean 4, Rust + Verus and Python (mypy `--strict`, Hypothesis, CrossHair, z3), on the Chao instances and a tiny didactic one. | Finished (code, judge round 5, guide) | [`README.md`](verifTOP/README.md) + guide in Spanish [`docs/guia_verificacion_formal.md`](verifTOP/docs/guia_verificacion_formal.md) |
 
-Each folder has its own `README.md` with the model, the method and the results.
+Each folder has its own `README.md` with the model, the method and the results (`simExact/` does not have one yet).
 
 ## Layout
 
@@ -31,7 +34,7 @@ Every project follows the same structure:
 
 | Folder | Contents | In git |
 |---|---|---|
-| `src/` | code: notebooks and `.py` modules (C++ in `VRP/src/cpp/`, the Cargo project in `TOP/src/rust/`, Verus/Lean sources and tool scripts in `verifTOP/src/`) | yes |
+| `src/` | code: notebooks and `.py` modules (C++ in `VRP/src/cpp/`, the Cargo project in `TOP/src/rust/`, Julia `.jl` files in `2E-VRP/src/`, Verus/Lean sources and tool scripts in `verifTOP/src/`) | yes |
 | `data/` | problem instances (benchmarks, reference solutions) | yes |
 | `docs/` | PDFs from the lecturer (slides, handouts, reference papers) and our own documents (articles, outlines, notes) | yes, PDFs included |
 | `results/` | generated outputs: CSVs and figures | yes |
@@ -39,7 +42,8 @@ Every project follows the same structure:
 
 A folder with nothing to hold yet keeps a `.gitkeep`, so that git creates it: `src/`, `data/` and
 `results/` in `DTOP/` (the activity was only a presentation in class), `data/` in `GA/` (One-Max
-needs no instances) and `data/` in `PFSP/` (instances still to be added).
+needs no instances), `data/` in `PFSP/` (instances still to be added) and `src/`, `data/` and `results/`
+in `simExact/` (just started).
 
 ```
 Heuristic-Algorithms-in-Transport-and-Finance/
@@ -139,6 +143,24 @@ Heuristic-Algorithms-in-Transport-and-Finance/
 │   ├── results/            model.pt, training_log.csv, test_runs.csv, test_summary.csv, figures/
 │   └── ignore/
 │
+├── 2E-VRP/
+│   ├── .python-version (3.13), pyproject.toml, uv.lock, .venv/
+│   ├── src/                brlh, experiments, batch_cost (.py and .jl), baselines.py, instances.py, threads.jl, gc_pauses.jl, analysis.ipynb
+│   ├── data/               80 instances: a1 (real), sa* and sb* (synthetic)
+│   ├── docs/               the article (.tex, its figure and PDF)
+│   └── results/            quality, runs, speed, budget and timing CSVs, table_costs.csv, figures/
+│
+├── RCPSP/
+│   ├── .python-version (3.13), pyproject.toml, uv.lock, .venv/
+│   ├── src/                brdeh.py, instances.py, experiments.py, analysis.ipynb
+│   ├── data/               PSPLIB j30, j60, j90 (480 instances each) and j120 (600), best_known.csv per set
+│   ├── docs/               the article (.tex, its figure and PDF)
+│   └── results/            experiment, ablation and table_*.csv, figures/
+│
+├── simExact/               in progress: no code or Python environment yet
+│   ├── docs/               course slides
+│   └── src/, data/, results/   empty
+│
 └── verifTOP/               own side experiment, not part of the course
     ├── .python-version, pyproject.toml, uv.lock, .venv/
     ├── CLAUDE.md           project-specific rules for the coding agent
@@ -155,8 +177,9 @@ to `../results/`.
 ## Environments
 
 All Python projects pin **Python 3.14** and are managed with **uv**, except `GRASP/`,
-`PFSP/` and `GA/`, which pin 3.13, the version their saved results were produced with, and
-`simLearnCDP/`, which pins free-threaded **3.14t** for GIL-free multi-threading with Numba. `TOP/` needs
+`PFSP/`, `GA/`, `2E-VRP/` and `RCPSP/`, which pin 3.13, the version their saved results were
+produced with, and `simLearnCDP/`, which pins free-threaded **3.14t** for GIL-free multi-threading
+with Numba. `2E-VRP/` also needs Julia 1.12 for its Julia side (no packages). `TOP/` needs
 only [rustup](https://rustup.rs/) (see its README). They are deliberately
 *independent*: there is no `pyproject.toml` at the repository root and **no uv workspace**,
 so every folder resolves and locks its own dependencies and their `.venv` can never

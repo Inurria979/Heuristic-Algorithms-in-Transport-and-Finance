@@ -356,7 +356,8 @@ lo de «solo planes gratuitos» del §6 para Gemini; las API gratuitas quedan de
 - **Artículo (29-12-2026):** `docs/Capacitated Dispersion Problem.tex` y su PDF, 3 páginas. APROBADO por Claude en r3
   (r1 Gemini Neon, r2 y r3 Claude); quedan 7 menores opcionales en `ignore/paper_loop/revision_r3.md` y dos dudas
   para los autores en `docs/preguntas_abiertas.md` (entrega del código y equipo usado).
-- **Pendiente:** presentación y `revisor-final`; decidir si la normalización de la ec. 4.2 (el
+- **Sin presentación:** no es necesaria (decisión del usuario, 30-12-2026).
+- **Pendiente:** `revisor-final`; decidir si la normalización de la ec. 4.2 (el
   paper no normaliza) va a la §11 de la especificación; y probar la hipótesis de que elegir la élite con solo 100
   simulaciones favorece soluciones con suerte.
 - **Agentes:** Gemini funcionó como escritor (`agente.py --agent code-writer`, Helium). Una llamada acabó en
@@ -371,7 +372,16 @@ lo de «solo planes gratuitos» del §6 para Gemini; las API gratuitas quedan de
 - **Resultado, contrario al paper:** gap medio 7,06 % greedy, 2,82 % native, 7,06 % geo 0,3 y 5,67 % geo 0,5. Casi todo lo decide
   p5.3.n (64 nodos, fuera del rango de entrenamiento). No se ha ajustado nada para acercarse al paper.
 - **Artículo:** 3 páginas en `docs/`. r1 Gemini (1 B, 1 I, corregidos), r2 Claude APROBADO; después solo se aplicaron 7 menores de redacción.
-- **Pendiente:** presentación y `revisor-final`; `docs/preguntas_abiertas.md` (entrega del código). Ampliar a más
+- **Sin presentación:** no es necesaria (decisión del usuario, 30-12-2026).
+- **Pendiente:** `revisor-final`; `docs/preguntas_abiertas.md` (entrega del código). Ampliar a más
   instancias de Chao solo cuesta inferencia (CPU, segundos).
 - **Colab desde el portátil:** scripts en `BRTAOP/ignore/colab/`; la CLI va en WSL Debian. Los `exec` largos se cortan: lanzar el
   trabajo suelto y sondear.
+
+## 12. 2E-VRP, RCPSP y simExact (30-12-2026)
+
+- **`2E-VRP/` y `RCPSP/`** (subidos por Javier): código y artículo terminados, sin presentación porque no es necesaria.
+  Añadidos a `README.md` y `CLAUDE.md`. Sus `analysis.ipynb` escriben `figure1.pdf` en `docs/`, no en `results/figures/`.
+- **`simExact/`:** en curso. Solo tiene las transparencias en `docs/`; faltan la especificación, el entorno de uv, el código,
+  el README y el artículo. Tampoco necesita presentación.
+- **BRTAOP:** el artículo especifica ya en el resumen, en §4 y en §5 que la red se entrenó en Google Colab.
