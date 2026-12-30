@@ -1,0 +1,256 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}
+\usepackage[left=2cm,right=2cm,top=1.6cm,bottom=1.6cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{array}
+\usepackage{microtype}
+\usepackage[font=small,labelfont=bf,skip=4pt]{caption}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+\titlespacing*{\section}{0pt}{6pt plus 2pt minus 1pt}{3pt}
+\titlespacing*{\subsection}{0pt}{5pt plus 1pt minus 1pt}{2pt}
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{0.6em}{}
+\setlist[itemize]{topsep=2pt,itemsep=1pt,parsep=0pt,leftmargin=1.2em}
+\setlist[enumerate]{topsep=2pt,itemsep=1pt,parsep=0pt,leftmargin=1.4em}
+\setlength{\abovedisplayskip}{4pt}
+\setlength{\belowdisplayskip}{4pt}
+\setlength{\textfloatsep}{8pt}
+\renewcommand{\arraystretch}{1.05}
+\linespread{0.97}\selectfont
+
+\title{\vspace{-1.2cm}\bfseries Fine-Tuning a Genetic Algorithm for One-Max:\\
+Tournament Selection against Biased Randomisation}
+\author{Heuristic Algorithms in Transport and Finance --- Master's course assignment \\
+    Javier Salvatierra \\
+    Jesús Inurria
+}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+\vspace{-0.8cm}
+
+\begin{abstract}
+\noindent\small
+We tune the genetic algorithm that the course builds with DEAP for the One-Max problem, and we compare
+its tournament selection with roulette and with a selection of our own based on biased randomisation (BR), in which
+parents are drawn from the ranked population with a geometric distribution. Effort is measured as the number of
+fitness evaluations needed to reach the known optimum. With 100-bit strings, roulette never reaches it, while tournament and BR
+do so in every run, and more selection pressure always means less effort. Tuning population size, crossover, mutation,
+elitism and selection pressure one parameter at a time cuts the median effort from 3712 evaluations to 835 with
+tournament and 875 with BR, on 50 seeds not used for tuning (76--77\,\% less, $p<0.001$). Once tuned, the two selections
+are not significantly different ($p=0.054$).
+\end{abstract}
+
+\section{Introduction}
+
+A genetic algorithm (GA) keeps a population of candidate solutions and improves it by selection, crossover and
+mutation. Its behaviour depends on a handful of parameters, and the course shows their effect on the One-Max
+problem with the DEAP library~\cite{deap2012,wirsansky2020}: each slide changes one parameter and plots the
+result~\cite{juan_slides}. The exercise asks to reproduce that code and to tune it so that it outperforms the basic,
+non-tuned version.
+
+We ask two questions. How much effort does tuning save? And can a selection based on biased randomisation,
+the technique the course uses inside constructive heuristics~\cite{grasas2017}, compete with the tournament
+selection of the course? Below we state the problem, describe the algorithm and the selection operators, explain the
+three experiments and report the results.
+
+\section{The problem}
+\label{sec:model}
+
+A solution is a string $x\in\{0,1\}^L$ and its fitness is the number of ones,
+\begin{equation}
+\max_{x\in\{0,1\}^L}\ f(x)=\sum_{i=1}^{L} x_i .
+\label{eq:model}
+\end{equation}
+The optimum, the string of ones with $f=L$, is obvious to us but not to the GA, which only sees fitness values.
+This makes One-Max a standard benchmark: we know when the optimum is reached and can count what it cost. We use
+$L=100$. Our measure of effort is the number of fitness evaluations until the optimum is first found, which,
+unlike the number of generations, is fair to populations of different sizes.
+
+\section{The genetic algorithm and its selection operators}
+\label{sec:method}
+
+The GA is generational, as \texttt{eaSimple} in DEAP. In each generation it selects $n-e$ parents, crosses
+consecutive pairs with probability $p_c$, mutates each child with probability $p_m$ by flipping every bit with
+probability $p_b$, evaluates only the individuals that changed, and adds the $e$ best solutions found so far
+(elitism; $e=0$ in \texttt{eaSimple}). Crossover is one-point, two-point or uniform, where each bit is swapped with
+probability 0.5. Three selection operators are compared; each draws one parent at a time from the population of size $n$.
+\begin{itemize}
+\item \textbf{Roulette.} Individual $j$ is chosen with probability $f_j/\sum_l f_l$.
+\item \textbf{Tournament.} $k$ individuals are drawn at random with replacement and the best of them is chosen.
+\item \textbf{BR.} The population is sorted from best to worst and position $i=0,1,\dots$ is chosen with probability
+$\beta(1-\beta)^i$; we draw $i=\lfloor \ln u/\ln(1-\beta)\rfloor \bmod n$ with $u$ uniform on $(0,1]$.
+\end{itemize}
+Tournament and BR depend only on the ranking, and their parameter sets the selection pressure: the best
+individual is chosen with probability $1-(1-1/n)^k$ and about $\beta$, respectively. Roulette depends on the fitness
+values themselves. In One-Max these are close to each other, around $50\pm5$ in a random population of 100-bit strings, so the
+best individual is only about 25\,\% more likely to be chosen than an average one.
+
+\section{Implementation and experiments}
+\label{sec:impl}
+
+\textbf{Code.} Two Jupyter notebooks use Python~3.13 and DEAP~1.4. Every run fixes its seed at the start, so every
+result can be reproduced exactly; the variability is measured across seeds. Experiment~1 runs in about 35\,s and
+experiments~2 and~3 in about 2\,min.
+
+\textbf{Reproduction.} With the parameters of the course code ($L=20$, $n=100$, two-point crossover, $p_c=0.9$,
+$p_m=p_b=0.1$, $k=3$, 50 generations), the best individual reaches the optimum at generation~5, as in class. With
+$L=20$ the problem is too easy to compare settings, so the experiments use $L=100$. There the course code flips
+about ten bits per mutation and reached the optimum within 20\,000 evaluations in only 1 of 50 runs. We therefore take as baseline the setting
+that the course tuning slides start from, which is meant for $L=100$: $n=100$, two-point crossover,
+$p_c=p_m=0.9$, $p_b=1/L$, $k=3$, no elitism. We call it the \emph{course reference setup}.
+
+\textbf{Experiment 1: selection.} Everything else is fixed at the reference values and the selection changes:
+roulette, tournament with $k\in\{2,3,5,10\}$ and BR with $\beta\in\{0.02,0.05,0.10,0.20,0.40\}$, 30 seeds each,
+100 generations.
+
+\textbf{Experiment 2: tuning.} Starting from the best tournament and the best BR of experiment~1, the parameters
+are tuned one at a time, as in the course slides, but each step keeps the best value of the previous ones:
+population ($n$ from 4 to 800), crossover operator, $p_c\in[0.5,1]$, $p_b\in[0.5,5]/L$, $p_m\in[0.1,1]$ and
+elites ($e\le n/2$). A last step tunes $\beta$ and $k$ again, to see whether their best value changed. Each
+configuration is run with the same 30 seeds and at most 20\,000 evaluations; the best value is the one with the
+highest success rate and, among those, the lowest median effort. When the best value lay at the edge of a range,
+the range was extended. Testing all combinations would have meant over 400\,000 configurations.
+
+\textbf{Experiment 3: validation.} The two tuned versions and the reference setup are run with 50 seeds (101--150) never
+used for tuning, so that the gain is not an effect of the seeds the parameters were chosen on. Differences
+are tested with the two-sided Mann--Whitney test~\cite{mann1947}.
+
+\section{Results}
+\label{sec:res}
+
+\subsection{Selection}
+
+\begin{table}[!t]
+\centering
+\caption{Experiment 1, selection with everything else fixed (30 seeds). \emph{Success}: runs that reach the optimum in
+100 generations. \emph{Evaluations}: median and interquartile range until the optimum. \emph{Reference}: tournament with $k=3$,
+the course reference setup. BR with $\beta=0.20$ needs 36\,\% fewer evaluations than the reference ($p<0.001$, Mann--Whitney) and 8\,\% fewer
+than tournament $k=10$ ($p=0.12$); tournament $k=10$ needs 30\,\% fewer than the reference ($p<0.001$).}
+\label{tab:sel}
+\scriptsize
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{@{}lrrrrrrrrrr@{}}
+\toprule
+ & & \multicolumn{4}{c}{Tournament, $k$} & \multicolumn{5}{c}{BR, $\beta$} \\
+\cmidrule(lr){3-6}\cmidrule(l){7-11}
+ & Roulette & 2 & 3 & 5 & 10 & 0.02 & 0.05 & 0.10 & 0.20 & 0.40 \\
+\midrule
+Success (\%)         & 0  & 100  & 100  & 100  & 100  & 100  & 100  & 100  & 100  & 100 \\
+Evaluations, median  & -- & 5696 & 3560 & 2823 & 2478 & 5638 & 2973 & 2470 & 2284 & 2326 \\
+Evaluations, IQR     & -- & 5299--6045 & 3460--3829 & 2669--2976 & 2210--2672 & 5074--5941 & 2774--3079 & 2371--2667 & 2209--2471 & 2081--2482 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Roulette fails.} None of its runs reaches the optimum; after 100 generations the best fitness is 73.9 on
+average, the same plateau the course slides show. As the population improves, fitness values grow even closer in
+relative terms, so the selection pressure of roulette falls further, while mutation keeps flipping ones into zeros. The two forces
+balance far from the optimum. Tournament and BR keep the same pressure whatever the fitness values, and succeed in
+every run.
+
+\textbf{More pressure, less effort.} In both ranking-based operators the effort falls as the pressure grows
+(Table~\ref{tab:sel}). One-Max has no local optima, so favouring the best never leads into a dead end. The two
+parameters cover the same range: $\beta=0.02$ behaves as $k=2$ and $\beta=0.10$ as $k=10$. BR with $\beta=0.20$
+was the best setting, 8\,\% ahead of the best tournament, but the difference is not significant. Both moved on to
+experiment~2.
+
+\subsection{Tuning}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\linewidth]{figure1.pdf}
+\caption{(a) Median evaluations until the optimum after each step of experiment~2 (30 tuning seeds; best value of the step).
+(b) Best fitness found so far against the evaluations used, averaged over the 50 validation seeds of experiment~3.}
+\label{fig:main}
+\end{figure}
+
+\begin{table}[!t]
+\centering
+\caption{Course reference setup and tuned configurations, and their results on the 50 validation seeds (experiment~3).
+In bold, the values changed by tuning. $p$: Mann--Whitney test against the reference.}
+\label{tab:tuned}
+\scriptsize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrrrrrlrrrr@{}}
+\toprule
+ & $n$ & Crossover & $p_c$ & $p_b$ & $p_m$ & $e$ & Selection & Success (\%) & Median & IQR & $p$ \\
+\midrule
+Course reference setup & 100 & 2-point & 0.9 & $1/L$ & 0.9 & 0 & tournament, $k=3$ & 100 & 3712 & 3469--3936 & -- \\
+Tuned tournament & \textbf{10} & \textbf{uniform} & 0.9 & $\mathbf{1.5/L}$ & 0.9 & \textbf{3} & tournament, $\mathbf{k=10}$ & 100 & 835 & 738--946 & $<0.001$ \\
+Tuned BR & \textbf{20} & \textbf{uniform} & \textbf{1.0} & $1/L$ & 0.9 & \textbf{10} & \textbf{BR,} $\boldsymbol{\beta}\mathbf{=0.40}$ & 100 & 875 & 790--1055 & $<0.001$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Where the gain comes from.} Figure~\ref{fig:main}(a) follows the median effort through the tuning steps.
+Population size gives most of the gain. The curve is U-shaped: too few individuals lose diversity and fail (BR succeeds in
+only 43\,\% of the runs with $n=10$), and too many spend evaluations on every generation, up to 9511 (BR) and 11\,885
+(tournament) with $n=800$. The best sizes were 10 and 20. Uniform crossover was the best operator for both, since
+in One-Max each bit counts on its own and there are no blocks worth keeping together. Elitism saved another 20--25\,\%.
+The mutation probability did not change, 0.9 was already the best, but it is the most sensitive parameter: with $p_m=0.1$
+the effort grows 5.5--5.7 times. Crossover probability and bits per mutation had small effects, and with three or more bits per mutation
+neither method converged reliably.
+
+\textbf{Parameters interact.} Re-tuning the selection pressure at the end, the best $k$ stayed at 10 but the best
+$\beta$ moved from 0.20 to 0.40, with almost equal results between 0.2 and 0.4 (855--890 evaluations). With
+$n=10$, a tournament of 10 means that the best individual wins about 65\,\% of the tournaments, a much higher
+pressure than with $n=100$. The best pressure therefore depends on the population size, which a single pass through
+the parameters would have missed.
+
+\textbf{An exploitative recipe.} Both tuned versions (Table~\ref{tab:tuned}) end with small populations, uniform crossover,
+high pressure and elitism: close to a local search started from a few points. This suits One-Max, which has a single
+peak, but would risk premature convergence on problems with local optima.
+
+\subsection{Validation}
+
+On the 50 new seeds every version reaches the optimum in every run (Table~\ref{tab:tuned}). The tuned tournament needs
+77.5\,\% fewer evaluations than the reference setup and the tuned BR 76.4\,\% fewer, both with $p<0.001$; Figure~\ref{fig:main}(b)
+shows that they reach fitness 100 in about the time the reference needs to reach 80. Between the two tuned
+versions the difference is 4.8\,\% in favour of the tournament, with $p=0.054$, so we do not consider either better. The medians are slightly
+higher than on the tuning seeds (835 against 704 for the tournament, 875 against 855 for BR), a small optimism
+of tuning that the independent seeds remove.
+
+\section{Conclusions}
+
+Tuning the course GA pays off: on seeds not used to choose the parameters, the tuned versions find the optimum of a
+100-bit One-Max with about a quarter of the evaluations of the course reference setup. Selection is a key
+choice. Roulette does not work here, because the fitness values of One-Max are too similar, while tournament and
+BR, both based on the ranking, succeed in every run. Biased randomisation, borrowed from constructive heuristics,
+is a working selection operator: it slightly beat the tournament in experiment~1 and slightly lost after tuning, both times
+without a significant difference.
+
+These conclusions are limited by the method and by the problem. The parameters were tuned one at a time in a fixed
+order, and the elitism of BR stopped at the cap of half the population; an automatic tuner such as irace could explore
+combinations more efficiently. One-Max has no local optima, so it rewards maximum exploitation and the tuned values should not be carried
+over to other problems. The natural next step is a problem with local optima, such as a knapsack or a deceptive
+function, where a moderate pressure is needed. There the continuous $\beta$ of BR, which can take values between those of two
+tournament sizes, may make a difference that One-Max cannot show.
+
+\paragraph{Code availability.} \sloppy The code is in the folder \texttt{GA} of our repository. \texttt{src/} holds the two
+notebooks with their saved outputs: \texttt{OneMax\_exp1\_...ipynb} for experiment~1 and \texttt{OneMax\_exp2\_3\_...ipynb}
+for experiments~2 and~3. \texttt{results/figures/} keeps the six figures they write and \texttt{docs/} the class presentation.
+\texttt{uv sync} installs the environment, and the notebooks rebuild every table and figure in a few minutes.
+
+\begin{thebibliography}{9}
+\footnotesize\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+\bibitem{deap2012} F.-A. Fortin, F.-M. De~Rainville, M.-A. Gardner, M. Parizeau and C. Gagné. DEAP: Evolutionary algorithms made
+easy. \emph{J.\ Mach.\ Learn.\ Res.}, 13:2171--2175, 2012.
+\bibitem{wirsansky2020} E. Wirsansky. \emph{Hands-On Genetic Algorithms with Python}. Packt, 2020.
+\bibitem{juan_slides} A.~A. Juan. Genetic Algorithms I. Lecture slides, Heuristic Algorithms in Transport and Finance, 2026.
+\bibitem{grasas2017} A. Grasas, A.~A. Juan, J. Faulin, J. de~Armas and H. Ramalhinho. Biased randomization of heuristics using
+skewed probability distributions: a survey and some applications. \emph{Comput.\ Ind.\ Eng.}, 110:216--228, 2017.
+\bibitem{mann1947} H.~B. Mann and D.~R. Whitney. On a test of whether one of two random variables is stochastically larger than
+the other. \emph{Ann.\ Math.\ Statist.}, 18(1):50--60, 1947.
+\end{thebibliography}
+
+\end{document}

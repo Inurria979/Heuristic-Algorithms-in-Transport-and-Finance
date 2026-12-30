@@ -1,0 +1,226 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}
+\usepackage[left=2cm,right=2cm,top=1.6cm,bottom=1.6cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{array}
+\usepackage{microtype}
+\usepackage[font=small,labelfont=bf,skip=4pt]{caption}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+\titlespacing*{\section}{0pt}{6pt plus 2pt minus 1pt}{3pt}
+\titlespacing*{\subsection}{0pt}{5pt plus 1pt minus 1pt}{2pt}
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{0.6em}{}
+\setlist[itemize]{topsep=2pt,itemsep=1pt,parsep=0pt,leftmargin=1.2em}
+\setlist[enumerate]{topsep=2pt,itemsep=1pt,parsep=0pt,leftmargin=1.4em}
+\setlength{\abovedisplayskip}{4pt}
+\setlength{\belowdisplayskip}{4pt}
+\setlength{\textfloatsep}{8pt}
+\renewcommand{\arraystretch}{1.05}
+\linespread{0.97}\selectfont
+
+\title{\vspace{-1.2cm}\bfseries Greedy Heuristics for the Travelling Salesman Problem:\\
+a Tutorial on the TSPLIB Collection}
+\author{Heuristic Algorithms in Transport and Finance --- Master's course assignment \\
+    Javier Salvatierra \\
+    Jesús Inurria
+}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+\vspace{-0.8cm}
+
+\begin{abstract}
+\noindent\small
+The travelling salesman problem (TSP) asks for the shortest closed tour through $n$ cities. We implement the two
+simplest greedy constructive heuristics, nearest neighbour and greedy edge, and run them on the 111 symmetric TSPLIB
+instances of the assignment, from 14 to 85\,900 cities. Both work on a candidate graph with the ten nearest neighbours of
+every city, so no $n\times n$ distance matrix is needed. On the 31 instances with a known optimal tour, leaving out one
+pathological case, greedy edge is 18.7\,\% above the optimum on average and nearest neighbour 26.5\,\%. Greedy edge gives the
+shorter tour on 93 of the 111 instances, and no tour takes more than 2.1\,s, the 85\,900-city one included. Its weak
+points are the final joining of fragments and instances with many tied distances.
+\end{abstract}
+
+\section{Introduction}
+
+A salesman must visit $n$ cities exactly once and return to the start, travelling the least total distance. The TSP
+appears in logistics, robotics and DNA sequencing, and it is the reference problem of combinatorial
+optimisation~\cite{junger1995,alanzi2025}. Exact methods can solve large instances, but at a high price: the 85\,900-city
+instance of TSPLIB needed more than 136 CPU-years~\cite{alanzi2025}. Heuristics give a good tour in a fraction of a second instead,
+and constructive heuristics, which build one tour and never undo a decision, are the first step of most of them.
+
+The assignment asks for a tutorial on a greedy heuristic for the TSP, with computing times and pictures of the
+solutions. We implement the two simplest greedy heuristics described by Jünger et al.~\cite{junger1995}, evaluate them on the
+whole TSPLIB collection of the assignment~\cite{reinelt1991} and ask two questions: how far from the optimum are they, and how do
+they scale? Below we state the model, describe the heuristics and the implementation, and report the results.
+
+\section{The problem}
+\label{sec:model}
+
+Let $V=\{1,\dots,n\}$ be the cities, $E$ the edges $e=\{i,j\}$ between pairs of them, with integer length $d_e$, and
+$x_e\in\{0,1\}$ equal to 1 when edge $e$ belongs to the tour. With $\delta(i)$ the edges at city $i$ and $E(S)$ the edges with
+both ends in $S$, the symmetric TSP is
+\begin{equation}
+\min_x \sum_{e\in E} d_e x_e
+\quad\text{s.t.}\quad
+\sum_{e\in\delta(i)} x_e = 2\quad \forall i\in V,\qquad
+\sum_{e\in E(S)} x_e \le |S|-1\quad \forall S\subset V,\ 2\le|S|\le n-1 .
+\label{eq:model}
+\end{equation}
+The degree equations join every city to exactly two others; the subtour-elimination inequalities forbid closed loops
+through part of the cities. These are the two rules every constructive heuristic must respect: an edge can be added only while
+both of its ends have degree less than 2, and only if it closes no loop before all cities are connected. The problem is
+NP-hard, with $(n-1)!/2$ different tours. The quality of a tour of length $L$ is its gap to the optimum, $100\,(L-L^*)/L^*$.
+
+\section{The heuristics}
+\label{sec:method}
+
+Both heuristics are \emph{greedy}: at each step they take the cheapest feasible decision and never revise it. They
+differ in what they are greedy about.
+\begin{itemize}
+\item \textbf{Nearest neighbour} is greedy over \emph{cities}. It grows a single path from city 1, always moving to the closest
+unvisited city, and closes the tour at the end. Its decisions are local, so it tends to leave isolated cities behind that must
+be reached later with long jumps.
+\item \textbf{Greedy edge} (multi-fragment) is greedy over \emph{edges}. It sorts the edges by length and adds each one if both of
+its ends have degree less than 2 and it closes no loop, which a union--find structure checks. Many path fragments grow at the same
+time anywhere in the plane, and are gradually merged until a single path remains, which is closed into a tour.
+\end{itemize}
+Storing all $n(n-1)/2$ distances is impossible for the largest instance (about $3.7\cdot10^9$ pairs). Following~\cite{junger1995},
+both heuristics use a \emph{candidate graph}: the $k=10$ nearest neighbours of every city, found with a k-d tree. Nearest
+neighbour takes the first unvisited city in the sorted candidate list, and scans all free cities only if every candidate has been
+visited, so it returns exactly the classical tour. Greedy edge works in two phases:
+\begin{enumerate}
+\item \textbf{Candidate edges.} The edges of the candidate graph are processed in order of length.
+\item \textbf{Joining.} The rule is repeated only between the endpoints of the remaining fragments, with the 8 nearest endpoints of
+each and a k-d tree rebuilt in every round, until one path remains.
+\end{enumerate}
+With candidates greedy edge is an approximation, because long edges between dense regions never compete in their turn. Up to
+$n=2500$ we therefore use all the edges, which gives the exact greedy edge.
+
+\section{Implementation and experiments}
+\label{sec:impl}
+
+\textbf{Code.} A Jupyter notebook in Python with NumPy, SciPy (k-d tree), pandas and matplotlib reads the TSPLIB files, builds
+the candidate graph and runs both heuristics on every instance.
+
+\textbf{Distances.} TSPLIB fixes each integer distance through its \texttt{EDGE\_WEIGHT\_TYPE}: rounded Euclidean (\texttt{EUC\_2D},
+78 instances), Euclidean rounded up (\texttt{CEIL\_2D}, 4), pseudo-Euclidean (\texttt{ATT}, 2), geographical distance on the sphere
+(\texttt{GEO}, 10) and explicit matrices (17). We use the exact formulas, including the value $\pi=3.141592$ that TSPLIB fixes for
+\texttt{GEO}, because others do not reproduce the published optima. For \texttt{GEO} the k-d tree works on the unit sphere, where the
+chord length ranks cities as the geographical distance does. One instance, \texttt{linhp318}, has a fixed edge that the tour must
+contain; both heuristics insert it first.
+
+\textbf{Checks.} The length computed for each of the 32 optimal tours shipped with TSPLIB matches the value declared in its file in 25 of the 26
+files that declare one; the exception, \texttt{tsp225} (3916 against 3919), looks like an outdated comment, so gaps always use the
+computed length. On the 81 instances of up to 1100 cities without fixed edges, greedy edge with all edges coincides with a naive
+$O(n^2\log n)$ implementation in all cases. Every tour is checked to be a permutation of the cities that contains the fixed edges. With tied distances the order of equal neighbours can change between platforms, so nearest-neighbour tours may differ slightly between runs.
+
+\textbf{Design.} Both heuristics run once on each of the 111 instances. Quality is measured as the gap on the 32 instances with an
+optimal tour, and on all 111 as the ratio between the lengths of the two tours. Times are for one single-threaded run on a virtual
+machine with an Intel Xeon processor at 2.8\,GHz; they exclude the candidate graph (at most 0.26\,s), except for exact greedy edge, which builds its own
+neighbour lists.
+
+\section{Results}
+\label{sec:res}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.86\linewidth]{figure1.pdf}
+\caption{Tours of \texttt{eil51} ($n=51$, optimum 426). The red dot is city 1, where nearest neighbour starts. (a) Nearest neighbour
+leaves cities behind and returns for them with long jumps. (b) Greedy edge builds short connections everywhere and pays a few
+very long edges when the fragments are finally joined. (c) Optimal tour shipped with TSPLIB.}
+\label{fig:tours}
+\end{figure}
+
+\textbf{An example.} On \texttt{eil51} nearest neighbour gives 511 (gap 20.0\,\%) in 0.1\,ms and greedy edge 531 (24.6\,\%) in 0.7\,ms.
+Figure~\ref{fig:tours} shows where each one loses: nearest neighbour through isolated cities reached late, greedy edge through
+the final joins along the border.
+
+\textbf{Quality.} On the 31 instances with known optimum, leaving out \texttt{brg180} (see below), greedy edge has a mean gap of 18.7\,\%
+(median 18.7\,\%, from 5.4\,\% on \texttt{fri26} to 36.4\,\% on \texttt{pr76}) and nearest neighbour 26.5\,\% (median 24.5\,\%, from 11.8\,\%
+to 50.9\,\%). Greedy edge is better on 25 of these 31 instances (Figure~\ref{fig:stats}(a)). On all 111 instances greedy edge gives the
+shorter tour 93 times, with a mean length ratio of 0.962 (median 0.938). Its advantage is largest on the biggest instances: above
+5000 cities it wins on all 10, with a ratio of 0.919, whereas between 101 and 500 cities the two are practically tied (Table~\ref{tab:size}).
+
+\begin{table}[!t]
+\centering
+\caption{Nearest neighbour (NN) against greedy edge (GE) by instance size. \emph{Gaps}: means over the instances with known optimum,
+\texttt{brg180} excluded. \emph{Ratio}: length of the GE tour over that of the NN tour, mean over the class (below 1: GE is shorter).
+\emph{Times}: means per instance, candidate graph excluded.}
+\label{tab:size}
+\scriptsize
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+Cities $n$ & Instances & With optimum & NN gap (\%) & GE gap (\%) & Ratio & GE shorter & NN time (ms) & GE time (ms) \\
+\midrule
+$\le 100$   & 28  & 18 & 26.5 & 19.0 & 0.948 & 20 & 0.11  & 1.0 \\
+101--500    & 38  & 9  & 26.8 & 18.0 & 1.006 & 30 & 0.36  & 13.4 \\
+501--1000   & 12  & 2  & 27.2 & 17.5 & 0.924 & 12 & 1.34  & 106 \\
+1001--5000  & 23  & 2  & 24.5 & 19.6 & 0.947 & 21 & 3.34  & 653 \\
+$>5000$     & 10  & 0  & --   & --   & 0.919 & 10 & 223   & 84 \\
+\midrule
+All         & 111 & 31 & 26.5 & 18.7 & 0.962 & 93 & 21.0  & 159 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\linewidth]{figure2.pdf}
+\caption{(a) Gap to the optimum on the 31 instances with known optimum (\texttt{brg180} excluded). (b) Time to build one tour on the
+111 instances, candidate graph excluded; the dashed line marks where greedy edge switches from all edges to candidate edges.}
+\label{fig:stats}
+\end{figure}
+
+\textbf{Computing time.} Building a tour is fast: the 111 instances take 2.5\,s in total with nearest neighbour and 20.2\,s with greedy
+edge, plus 0.7\,s for the candidate graphs. No single tour takes more than 2.1\,s (greedy edge on \texttt{u2319}, in exact mode). On
+\texttt{pla85900} greedy edge needs 0.27\,s and nearest neighbour 1.6\,s. Figure~\ref{fig:stats}(b) shows how they scale. Nearest neighbour
+grows almost linearly up to 2500 cities (log--log slope 1.0), and faster above (slope 1.6), which we attribute to the full scans it
+needs when all the candidates of a city are visited. Greedy edge grows steeply while it uses all edges (slope 1.9), drops when it
+switches to candidates, and from there grows linearly (slope 1.0), so it becomes the faster of the two from about 18\,000 cities on.
+
+\textbf{Where greedy edge fails.} It loses to nearest neighbour on 18 instances, on 5 of them by more than 5\,\%. The extreme case is
+\texttt{brg180}, a matrix with only six distinct distances (0, 20, 30, 3500, 9000 and 10\,000) and thousands of ties. Greedy edge takes the
+cheap edges first, all 90 of length 0 and 75 of length 20, corners itself, and has to pay four edges of length 9000: 37\,830 against an
+optimum of 1950 (nearest neighbour: 12\,360). With this instance the mean gaps would be 75.6\,\% and 42.4\,\%, which is why we report them
+without it. The candidate graph is a second source of error: with $k=10$ the greedy-edge tour differs from the exact one on 42 of the
+81 small instances, by up to $\pm10$\,\% on single instances but by $-0.1$\,\% on average, hence the exact version up to 2500 cities.
+
+\section{Conclusions}
+
+Nearest neighbour and greedy edge build a tour for every instance of the collection in at most 2.1\,s, even for 85\,900 cities, as long as they
+work on a candidate graph instead of the full distance matrix. Greedy edge is the better of the two: 18.7\,\% above the optimum on average
+against 26.5\,\%, shorter tours on 93 of 111 instances, and a global view that pays off most on the largest ones, where it is also faster.
+Its weak points are the final joining of fragments, which leaves a few very long edges, and instances with many tied distances,
+where taking the cheapest edge first can lead into a dead end.
+
+These conclusions are limited by the scope of the comparison: only 32 of the 111 instances ship an optimal tour, and the best-known values
+published by TSPLIB would extend the gap to all of them. Gaps of about 19\,\% are typical of a purely constructive heuristic. The natural
+next steps are a local search on the candidate lists (2-opt, Or-opt), joining the fragments with the savings rule, the best constructive
+heuristic in~\cite{junger1995}, and learned guidance of the candidate edges, as in the hybrid methods reviewed in~\cite{alanzi2025}.
+
+{\sloppy\paragraph{Code availability.} The code is in the folder \texttt{TSP} of our repository. \texttt{src/tsp\_greedy\_en.ipynb} holds the
+parser, the candidate graph, both heuristics and the experiments, and writes the figures to \texttt{results/figures/};
+\texttt{data/} holds the 111 instances and the 32 optimal tours. \texttt{uv sync} installs the environment, and running the notebook
+takes about a minute.\par}
+
+\begin{thebibliography}{9}
+\footnotesize\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+\bibitem{junger1995} M. Jünger, G. Reinelt and G. Rinaldi. The traveling salesman problem. In \emph{Handbooks in Operations Research and
+Management Science}, 7:225--330, 1995.
+\bibitem{alanzi2025} E. Alanzi and M.~E.~B. Menai. Solving the traveling salesman problem with machine learning: a review of recent
+advances and challenges. \emph{Artif.\ Intell.\ Rev.}, 58(9):267, 2025.
+\bibitem{reinelt1991} G. Reinelt. TSPLIB --- a traveling salesman problem library. \emph{ORSA J.\ Comput.}, 3(4):376--384, 1991. Data:
+\url{https://comopt.ifi.uni-heidelberg.de/software/TSPLIB95}.
+\end{thebibliography}
+
+\end{document}
