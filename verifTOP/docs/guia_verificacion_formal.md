@@ -11,8 +11,9 @@ o se puede recalcular con los comandos de la sección 7.
 > escritura, con huella `91ffecfc32a3d467ac129a311d002625b63c449196ef5447d2885081ddcf3f18`
 > (64 ficheros congelados, 39 casos del juez). La ronda 5 cerró los hallazgos de la revisión adversaria
 > de la ronda 4 y no se volvió a revisar (decisión de cierre): si aparece otro hueco, se documenta. Mandan
-> `results/spec/` y `results/spec/10_frozen_hash.txt` sobre las cifras de las secciones 3 y 5. La revisión humana línea a línea de `Spec.lean` (sección 3) **todavía no se ha
-> hecho**: la especificación se congeló sin ella, y esta guía es, entre otras cosas, el material para hacerla.
+> `results/spec/` y `results/spec/10_frozen_hash.txt` sobre las cifras de las secciones 3 y 5. Las tres especificaciones (Lean, Verus y Python; sección 3) **las revisó
+> uno de los autores**; el resto del código (heurísticas, demostraciones, demos y juez) no lo ha revisado
+> ninguna persona.
 
 Índice: 1 las cuatro piezas · 2 la escalera de garantías · 3 la especificación congelada · 4 el
 experimento con IAs · 5 el juez también hay que verificarlo · 6 cómo lo usaría en la práctica ·
@@ -398,7 +399,7 @@ por `true`) y `spec_sanity.rs` falló en `too_many_routes`: la cordura caza una 
 
 ### Congelación por huella
 
-Tras la revisión humana, `src/check_spec.py --freeze` guarda el SHA-256 de **64 ficheros** en
+`src/check_spec.py --freeze` guarda el SHA-256 de **64 ficheros** en
 `src/frozen_spec.sha256`: la spec, su cordura, los arneses, **el juez** y sus casos de prueba, y hasta
 `lakefile.toml` y `lean-toolchain` (con ellos se podrían pasar opciones que desactiven comprobaciones). Un
 solo byte que cambie se detecta (los finales de línea se normalizan). Una **huella única** (el hash del

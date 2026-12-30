@@ -322,4 +322,4 @@ Respuestas debajo de cada una, para taparlas al leer.
 
 **Para seguir:** la [guía](guia_verificacion_formal.md), sección 1 (las cuatro piezas con código real),
 sección 2 (las seis herramientas, cada una con su versión con fallo y la salida literal) y sección 3
-(recorrido por `Spec.lean`, que es lo que queda por revisar a mano).
+(recorrido por `Spec.lean`, que es lo que debe leer una persona).

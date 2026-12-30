@@ -8,8 +8,8 @@ Notas internas, en español, para retomar el subproyecto. Leer antes: `README.md
 Experimento **propio** (no del máster) para entender la verificación formal y por qué sirve para que una IA
 programe: la TOP escrita como especificación en Lean 4, Rust + Verus y Python; seis herramientas de fuerza
 creciente (mypy, Hypothesis, CrossHair, z3, Verus, Lean); y dos modelos pequeños (Claude Haiku xhigh, Gemini 4
-Hydrogen High) que escriben heurística y prueba contra una spec que no pueden editar. Sin artículo ni
-presentación: la entrega es la guía. El 27-12-2026 se añadió `docs/que_es_la_verificacion_formal.md`, introducción
+Hydrogen High) que escriben heurística y prueba contra una spec que no pueden editar. Sin
+presentación. La explicación completa es la guía; el 30-12-2026 se añadió un artículo de 3 páginas (sección 7). El 27-12-2026 se añadió `docs/que_es_la_verificacion_formal.md`, introducción
 conceptual (sin detalles del juez) para leer antes de la guía.
 
 Estado a 20-12-2026: **cerrado**. Código, juez (ronda 5) y guía terminados; lo que queda en la sección 3 son
@@ -40,9 +40,8 @@ valor vigente.
 
 ## 3. Pendientes
 
-- **Revisión humana de `Spec.lean`** (el usuario). Se congeló sin ella, por decisión de autonomía. La sección 3
-  de la guía es el material para hacerla. Si pide cambios: editar, recongelar, `run_spec.py`, rejuzgar los dos
-  solvers.
+- **Revisión humana de las tres especificaciones (Lean, Verus y Python): hecha** por el usuario (lo confirmó el 30-12-2026). El resto del código
+  (heurísticas, demostraciones, demos y juez) no lo ha revisado ninguna persona.
 - **Ronda 5 del juez (20-12-2026), hecha.** Cerró los hallazgos de `ignore/code_loop/spec/revision_r4.md`:
   B1 Lean (excepción `ctorIdx` limitada a tipos fuera de `Prop` con ≥ 2 constructores y auxiliares que devuelven
   `Nat`; el escáner entiende `r#"…"#` y comentarios dentro de `s!"{…}"`; `unsafe` e `implemented_by` también en el
@@ -90,3 +89,14 @@ justa de memoria.
 `.hypothesis/`, `__pycache__/` y `src/python/.mypy_cache/` se regeneran al ejecutar; ya están ignorados (`.gitignore`
 raíz) y se pueden borrar. Antes de subir: `git status --porcelain -- verifTOP` no debe mostrar nada de `ignore/`,
 `.venv/`, `.lake/` ni cachés.
+
+## 7. Artículo (30-12-2026)
+
+- `Formal Verification of the Team Orienteering Problem.tex` y su PDF; guion y fuentes de las cifras en `esquema_articulo.md`.
+- **Enfoque del usuario:** no trata de la heurística, sino del reparto del trabajo entre persona, IA y verificador. El modelo
+  grande hace lo crítico (spec y juez), los baratos la heurística y su prueba, y la persona solo revisa la spec. Se hizo solo para
+  entender la verificación formal; que sea útil al programar con IA va como opinión de los autores.
+- **Bucle:** r1 Gemini APROBADO; r2 Claude CAMBIOS NECESARIOS (5 I, 10 M, corregidos); r3 Claude APROBADO. En r4 se aplicaron los 5
+  menores de r3 y las dos precisiones del usuario; Claude APROBADO en r4.
+- **Modelo frente a programa** (precisión del usuario): Haiku e Hydrogen no resuelven el TOP; escriben el programa que lo resuelve y su
+  demostración. No atribuir al modelo lo que hace el programa.

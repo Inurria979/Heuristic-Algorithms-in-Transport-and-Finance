@@ -1,0 +1,294 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}
+\usepackage[left=2cm,right=2cm,top=1.6cm,bottom=1.6cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{array}
+\usepackage{microtype}
+\usepackage[font=small,labelfont=bf,skip=4pt]{caption}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage[hidelinks]{hyperref}
+
+\titlespacing*{\section}{0pt}{6pt plus 2pt minus 1pt}{3pt}
+\titlespacing*{\subsection}{0pt}{5pt plus 1pt minus 1pt}{2pt}
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{0.6em}{}
+\setlist[itemize]{topsep=2pt,itemsep=1pt,parsep=0pt,leftmargin=1.2em}
+\setlist[enumerate]{topsep=2pt,itemsep=1pt,parsep=0pt,leftmargin=1.4em}
+\setlength{\abovedisplayskip}{4pt}
+\setlength{\belowdisplayskip}{4pt}
+\setlength{\textfloatsep}{8pt}
+\renewcommand{\arraystretch}{1.05}
+\linespread{0.97}\selectfont
+
+\lstset{basicstyle=\ttfamily\scriptsize, columns=fullflexible, keepspaces=true,
+        breaklines=true, frame=lines, numbers=left, numberstyle=\tiny\color{gray},
+        commentstyle=\color{gray}, stringstyle=\color{teal!70!black},
+        keywordstyle=\bfseries, showstringspaces=false, upquote=true}
+
+\title{\vspace{-1.2cm}\bfseries Formal Verification of the Team Orienteering Problem:\\
+Sharing the Work between Person, AI and Proof Checker}
+\author{Heuristic Algorithms in Transport and Finance --- side experiment, not a course assignment \\
+    Javier Salvatierra \\
+    Jesús Inurria
+}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+\vspace{-0.8cm}
+
+\begin{abstract}
+\noindent\small
+Formal verification lets a machine check a mathematical proof that a program meets a specification for every input. We did
+this experiment simply to understand it, as we think it may be useful now that AI writes programs: the person only
+has to write or review the specification. For the Team Orienteering Problem (TOP), a large AI
+model wrote the specification (61 lines of Lean~4, plus Verus and Python versions), reviewed by one author. Two small, cheaper
+models each wrote a program that solves the TOP and its proof, together over 450 lines of Lean, unread by any person. The programs
+provably return feasible routes for every well-formed instance in Lean and, within size limits, in Verus; there, one model left a second property unproved. The guarantee does not depend on the model; it covers what is specified, not quality.
+\end{abstract}
+
+\section{Introduction}
+
+When a generative AI writes a heuristic, somebody has to answer for the result. Reading the code takes time. Testing it is easier, but Dijkstra stated its limit: ``Program testing can be used to show
+the presence of bugs, but never to show their absence!''~\cite{dijkstra1972}. \emph{Formal verification} offers a third way:
+a mathematical proof that the program is correct for all inputs, checked by another program.
+
+This paper is about how to share the work between a person, generative AI and that checker. The AI writes the program
+and the laborious part, the proof; the checker accepts or rejects the proof; and the person only has to write or
+review the \emph{specification}, a short text that says what a right answer is. Everything that the checker controls can be left to a cheap model. The AI
+does not solve any instance of the problem: it writes a program that does, the \emph{solver}, which then runs on its own, without AI. This work is not a course assignment: we did it simply to understand formal
+verification. That it may be useful for programming with AI, because it allows a lemma about the code to be proved mathematically, is our
+opinion and not a result of the experiment.
+
+The example is the Team Orienteering Problem (TOP) of Chao et al.~\cite{chao1996}: $m$ vehicles leave a start depot, visit customers,
+each of which pays a prize, and reach an end depot within a length limit $t_{\max}$; the goal is to collect the largest
+total prize. The heuristics are deliberately simple: we do not seek better solutions. We also use \texttt{tiny}, an
+instance with 6 nodes (two depots and four customers), $m=2$ and $t_{\max}=14$, whose optimum is 20. Below we
+explain what is proved, how the work was divided and what the solvers guarantee.
+
+\section{What is proved}
+\label{sec:model}
+
+\textbf{Specification.} A program is only correct with respect to a specification, which defines a right answer without saying
+how to find it. Let node $0$ be the start depot, $n-1$ the end depot and $N=\{1,\dots,n-2\}$ the
+customers; the distances $d(i,j)$ are non-negative integers, so that everything is exact, and $\ell(R)$ is the length of route $R$ including the legs from and to the depots. A
+solution $S$ of an instance $I$ is a list of routes, and
+\begin{equation}
+\text{Feasible}(I,S)\iff |S|\le m\ \ \wedge\ \ \forall R\in S:\ \bigl(R\subseteq N\ \wedge\ \ell(R)\le t_{\max}\bigr)
+\ \ \wedge\ \ \text{no customer appears twice in } S .
+\label{eq:feasible}
+\end{equation}
+Read literally: at most $m$ routes, each of them visits only customers and respects the limit, and no customer
+is repeated inside a route or across routes. The theorem that a solver must satisfy is
+\begin{equation}
+\forall I:\quad \text{WellFormed}(I)\ \Rightarrow\ \text{Feasible}\bigl(I,\ \text{solve}(I)\bigr),
+\label{eq:correct}
+\end{equation}
+where \emph{well formed} only means at least two nodes, one prize per node and an $n\times n$ distance
+matrix. A test checks~\eqref{eq:feasible} for one $I$; a proof of~\eqref{eq:correct} covers them all.
+Figure~\ref{fig:code}(a) shows both in Lean.
+
+\textbf{Proof.} A \emph{proof} is an argument in steps so small that each one applies a fixed rule of logic. Take a lemma on
+which many heuristics rely: removing a customer $x$ from a route does not make it longer if the distances satisfy the triangle
+inequality. It is proved for any path by \emph{induction}, looking at what comes before $x$ (something always follows it, at least
+the end depot):
+\begin{enumerate}
+\item \textbf{Nothing.} One leg disappears and none is added.
+\item \textbf{One node} $a$. The legs $a\to x\to b$ become $a\to b$, which is not longer by the triangle inequality.
+\item \textbf{Two or more nodes.} The first leg does not change, and the rest is a shorter path, for which the lemma is already
+proved.
+\end{enumerate}
+Three cases cover infinitely many routes. Without the hypothesis the lemma is false: with $d(0,1)=d(1,2)=d(2,3)=0$ and $d(0,2)=1$, skipping customer 1 in
+$0\to1\to2\to3$ lengthens the path from 0 to 1, a rare case that a test can miss.
+
+\textbf{Checker.} In its purest form, as in Lean, the \emph{checker} verifies each step and does not have to invent the argument. The TOP
+has the same asymmetry: finding a good solution is hard, but checking that it is feasible only takes adding distances and looking for repeats. The author of a proof
+therefore need not be reliable: a proof with a false step is rejected.
+
+\begin{figure}[!t]
+\begin{lstlisting}[numbers=none,basicstyle=\ttfamily\footnotesize,escapechar=~]
+def RouteFeasible (inst : Instance) (r : Route) : Prop :=
+  (~$\forall$~ v ~$\in$~ r, IsCustomer inst v) ~$\wedge$~ routeLen inst r ~$\le$~ inst.tmax
+def Feasible (inst : Instance) (sol : Solution) : Prop :=
+  sol.length ~$\le$~ inst.m ~$\wedge$~ (~$\forall$~ r ~$\in$~ sol, RouteFeasible inst r) ~$\wedge$~ sol.flatten.Nodup
+def SolverCorrect (solve : Instance ~$\to$~ Solution) : Prop :=
+  ~$\forall$~ inst : Instance, WellFormed inst ~$\to$~ Feasible inst (solve inst)
+
+def solve (_inst : Instance) : Solution := []
+theorem solve_correct : SolverCorrect solve := by
+  intro inst _
+  simp [solve, Feasible]
+\end{lstlisting}
+\begin{lstlisting}[numbers=none,basicstyle=\ttfamily\footnotesize,escapechar=~]
+def lenAccBad (inst : Instance) (acc : Nat) (prev : Node) : Route ~$\to$~ Nat
+  | [] => acc
+  | v :: rest => lenAccBad inst (acc + distOf inst prev v) v rest
+
+Bugs/LengthForgetsLastLeg.lean:36:4: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  a ~$\ge$~ 1
+where
+ a := ~$\uparrow$~(distOf inst prev (finish inst))
+\end{lstlisting}
+\caption{Literal excerpts of the project (comments and some blank lines removed). (a) Top: the core of the specification
+(\texttt{Spec.lean}) and a program with its proof, the \emph{empty} solver (\texttt{SolverEmpty.lean}). \texttt{flatten.Nodup}
+means that all the routes put together contain no duplicates; \texttt{[]} is the solution without routes. (b) Bottom: a route
+length that forgets the last leg (\texttt{LengthForgetsLastLeg.lean}) and the reply of Lean to the claim that it equals the specified
+length: it fails as soon as the distance from the last node to the end depot is at least 1 (\texttt{omega} is the Lean tactic for
+integer arithmetic; the arrow converts a natural number into an integer).}
+\label{fig:code}
+\end{figure}
+
+\section{Division of labour}
+\label{sec:method}
+
+\begin{table}[!t]
+\centering
+\caption{Who wrote and who checked each part. A part is \emph{critical} if nothing behind it would reveal an error in it;
+---: no proof, outside the formal guarantee. Bold: the only part read by a person (in Lean, Verus and Python).}
+\label{tab:roles}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Part & Written by & Checked by & Read by a person & Critical \\
+\midrule
+Specifications & large model (Claude Opus) & one author, other AI models, cases on \texttt{tiny} & \textbf{yes} & yes \\
+Judge & large model (mainly Claude Opus) & 39 test cases, other AI models & no & yes \\
+Tool examples & mid-size model (Claude Sonnet) & the tools, another AI model & no & no \\
+Solver and proof & small models (Claude Haiku, Gemini 4 Hydrogen) & Lean, Verus, judge, another AI model & no & no \\
+Solver in Python & the same small models & types, counterexample search, tests & no & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{The criterion.} Table~\ref{tab:roles} summarises the division. A part is not critical when an error in it cannot go unnoticed. If the
+solver returns an infeasible route for some instance, no valid proof of~\eqref{eq:correct} exists and the checker rejects whatever is presented as
+one. Nothing plays that role for the specification: if it is wrong, everything proved from it is worthless. The same
+holds for the \emph{judge}, the script that decides whether a solver is accepted. These are the two parts to look after, so a
+large model wrote them and other models, mostly Gemini 4 Neon, tried to break them in several rounds.
+
+\textbf{The workflow} that we propose has four steps:
+\begin{enumerate}
+\item \textbf{Specify.} A person writes the specification, or reviews one written by a large model.
+\item \textbf{Program and prove.} A small model receives the specification and theorem~\eqref{eq:correct}, which it cannot
+edit, and the empty solver as a pattern, and writes its own solver with a proof.
+\item \textbf{Check.} The checker accepts the proof or says which step fails and where, as in Figure~\ref{fig:code}(b). The model corrects
+and tries again, without a person in between.
+\item \textbf{Accept.} The judge confirms that the specification has not changed, that the theorem proved is the right one and that there
+are no shortcuts, such as the Lean word \texttt{sorry}, which leaves a proof unfinished and still compiles.
+\end{enumerate}
+
+\textbf{The guarantee does not depend on the model.} The checker examines the proof, not its author. The guarantee is thus the same whether the proof comes from a cheap model, an expensive one or an open-source one; a weaker model may fail to find the proof, but
+then its work is rejected instead of slipping through, as long as the judge does its job. We tested only two small commercial models. For open-source models this is
+what we expect, not something we measured. We did not measure costs either: \emph{cheap} only means that these are
+small models of their families.
+
+\section{Implementation}
+\label{sec:impl}
+
+\textbf{Tools.} \emph{Lean~4}~\cite{lean4} is a language for programs and proofs in which a small \emph{kernel} checks every
+step. \emph{Verus}~\cite{verus} verifies real Rust code: each function states what it requires and what it ensures, each loop
+an \emph{invariant} that holds at the start and that every iteration preserves, and the automatic prover z3~\cite{z3} fills in the small
+steps by itself. More software must thus be trusted (Verus, z3 and the Rust compiler) than the small kernel of Lean. The Python~3.14
+versions of the solvers have no proof, only type checking, a search for counterexamples and tests. The tools were also tried on small
+programs with a planted bug. In an informal run, CrossHair, which explores symbolic inputs, did not find in 40\,s
+that a faulty feasibility test accepts a customer shared by two routes; the random tests of Hypothesis find it in about a second.
+
+\textbf{Solvers.} Each small model wrote its solver in the three languages in one attempt, without seeing the work of the other and
+with a high reasoning effort. The prompt suggested a greedy insertion and checking every insertion with the definition of feasibility;
+the models chose the details. We call the two programs the \emph{Haiku solver} and the \emph{Hydrogen solver}. The Haiku solver fills
+one vehicle after another, always with the largest prize that fits. The Hydrogen solver considers all the routes at once and, among equal prizes, prefers the insertion that lengthens the route least. There is also an optional second theorem: the solution returned is \emph{maximal}, i.e.\ no unvisited customer fits in any route or in an unused vehicle.
+
+\textbf{Tests of the critical parts.} On \texttt{tiny}, the specification accepts the optimum and rejects seven infeasible solutions, each
+of which breaks exactly one rule. The judge rejects 36 invalid solvers and accepts 3 legitimate ones. Each of its four review rounds found tricks that it
+still accepted; they were fixed, but the final version was not reviewed again. It guards against honest mistakes and
+cheap tricks, not against a determined attacker.
+
+\section{Results}
+\label{sec:res}
+
+Table~\ref{tab:results} compares the two solvers with the empty solver of Figure~\ref{fig:code}(a), which never uses a vehicle.
+The judge accepted all three.
+
+\begin{table}[!t]
+\centering
+\caption{What was proved about each solver, named after the model that wrote it. \emph{Tests}: feasible or maximal answers of the solver
+out of 428 instances, not a proof. Lines of
+Lean without comments or blank lines. Bold: the only claim that a small model left unproved.}
+\label{tab:results}
+\footnotesize
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+ & & Haiku solver & Hydrogen solver & Empty solver \\
+\midrule
+Feasibility (mandatory) & Lean & proved & proved & proved \\
+ & Verus & proved & proved & proved \\
+ & Python (tests) & 428/428 & 428/428 & 428/428 \\
+Maximality (optional) & Lean & proved & proved & false \\
+ & Verus & \textbf{not proved} & proved & false \\
+ & Python (tests) & 428/428 & 428/428 & 201/428 \\
+Prize on \texttt{tiny} (optimum 20) & Lean and Python & 20 & 20 & 0 \\
+Lines of program / proof & Lean & 33 / 418 & 68 / 401 & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{What the small models proved.} Both models proved that their solver satisfies~\eqref{eq:correct}: in Lean, for instances
+of any size, and in Verus, for
+$n\le1000$ and prizes and distances up to $10^6$, bounds that prevent integer overflow. The idea of Haiku's proof is
+simple: its solver inserts a customer only if the route remains feasible, and then removes it from the pending list, so no
+customer can appear twice. Proving took far more lines than programming: Haiku wrote about 13 lines of
+proof per line of program and Hydrogen 6.
+
+\textbf{What the person reads.} The Lean specification has 61 lines, without comments or blank lines; program plus proof take
+451 for the Haiku solver and 469 for the Hydrogen solver, over 7 times as many. The same 61 lines serve both, and would serve a third one, because
+they do not say how the routes are built. (Verus and Python have their own versions of the specification, 97 lines in Verus; the same
+author reviewed all three.) The strong point of the approach is that what the person reviews does not grow with the code that the AI writes, and nobody needs to read that code to trust that its routes are feasible.
+
+\textbf{When a model falls short.} Haiku did not prove in Verus that its solver is maximal: it lacked a counting argument showing
+that the loop does not stop too early. The property was left as not proved, while the Python version of the solver returned maximal
+solutions in all 428 tests.
+
+\textbf{What the trust covers.} It covers what the specification says, and no more. The empty solver
+satisfies~\eqref{eq:correct}, because zero routes break no rule, and collects nothing; neither quality nor running time is guaranteed. It covers what is proved, in Lean and Verus, not the Python versions, which have no proof and only passed 428 tests
+(variants of \texttt{tiny}, two instances of Chao et al.\ and random ones). And it rests on the checker and on the judge, whose code no
+person has read. Another AI model audited both solvers and found no cheating. Finally, two models with one attempt
+each are a demonstration, not a benchmark: they do not tell which model is better, nor whether this pays off in larger programs.
+
+\section{Conclusions}
+
+We did this work simply to understand formal verification, with the TOP as the example. It suggests a way of building heuristics
+written entirely by AI: the person writes or reviews the specification, a model of any price writes the program and its proof, and the
+checker decides. Here two small models wrote solvers with a
+proof that their routes are always feasible, and the
+specification to review has 61 lines of Lean, against more than 450 per solver. We think that this may be useful because trust in what is specified does not depend on the model; the
+price is that the specification must be right and must ask for what matters. A
+natural next step is to repeat the experiment with open-source models and with a stronger specification.
+
+\paragraph{Code availability.} The code and the output of every tool are in the folder \texttt{verifTOP} of the
+project repository; its \texttt{README.md} explains how to repeat each check.
+
+\begin{thebibliography}{9}
+\footnotesize\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+\bibitem{chao1996} I.-M. Chao, B.~L. Golden and E.~A. Wasil. The team orienteering problem.
+\emph{Eur.\ J.\ Oper.\ Res.}, 88(3):464--474, 1996.
+\bibitem{dijkstra1972} E.~W. Dijkstra. Notes on structured programming. In O.-J. Dahl, E.~W. Dijkstra and C.~A.~R. Hoare,
+\emph{Structured Programming}, Academic Press, 1972.
+\bibitem{z3} L.~de Moura and N.~Bjørner. Z3: an efficient SMT solver. In \emph{TACAS 2008}, LNCS 4963, 337--340, 2008.
+\bibitem{verus} A.~Lattuada, T.~Hance, C.~Cho, M.~Brun, I.~Subasinghe, Y.~Zhou, J.~Howell, B.~Parno and C.~Hawblitzel.
+Verus: verifying Rust programs using linear ghost types. \emph{Proc.\ ACM Program.\ Lang.}, 7(OOPSLA1):85, 2023.
+\bibitem{lean4} L.~de Moura and S.~Ullrich. The Lean~4 theorem prover and programming language. In \emph{CADE 28}, LNAI
+12699, 625--635, 2021.
+\end{thebibliography}
+
+\end{document}

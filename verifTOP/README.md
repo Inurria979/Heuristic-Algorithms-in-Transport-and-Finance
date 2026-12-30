@@ -35,7 +35,7 @@ It guarantees **feasibility, not quality**: the solver that returns no route sat
 | `src/run_*.py`, `src/check_*.py` | runners, the judge (`check_solver.py`) and the freezing check (`check_spec.py`) |
 | `src/install_tools.ps1`, `src/env.ps1`, `src/env.sh` | install the isolated toolchains / activate them in a shell |
 | `data/` | Chao instances `p1.2.d`, `p1.3.e` (copied unmodified from `TOP/data/`), `bks_chao.csv`, and `tiny.txt`, a 6-node didactic instance with optimum 20 (format described in its header) |
-| `docs/` | the guide [`guia_verificacion_formal.md`](docs/guia_verificacion_formal.md) (Spanish) and the hand-over notes [`scratchpad.md`](docs/scratchpad.md) (Spanish) |
+| `docs/` | the 3-page article on how the work was shared between person, AI and proof checker ([PDF](<docs/Javier S Jesus I Formal Verification of the Team Orienteering Problem.pdf>)), the guide [`guia_verificacion_formal.md`](docs/guia_verificacion_formal.md) (Spanish) and the hand-over notes [`scratchpad.md`](docs/scratchpad.md) (Spanish) |
 | `results/` | literal output of every tool: `python/`, `verus/`, `lean/`, `spec/` (sanity, judge cases) and `solvers/{haiku,hydrogen}/` |
 | `ignore/` | not in git; `ignore/tools/` holds the toolchains |
 
@@ -123,5 +123,6 @@ in `src/judge_cases/` and `results/spec/09_judge_cases_rejected.txt`.
 
 Solution quality (the empty solver passes), anything not written in the specification, running time,
 the code around the verified part (file reading), and a specification that matches what you have in
-mind: only a person can say that. The specification was frozen **without** that human review yet. See
+mind: only a person can say that. One of the authors has reviewed the three specifications (Lean, Verus and Python);
+nobody has read the rest of the code (heuristics, proofs, demos and judge). See
 sections 1.5 and 3 of the [guide](docs/guia_verificacion_formal.md).
